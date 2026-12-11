@@ -60,3 +60,4 @@ storybook-static
 piolium
 skills-lock.json
 .qwen/
+.claude/
