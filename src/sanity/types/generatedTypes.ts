@@ -12,8 +12,34 @@
  * ---------------------------------------------------------------------------------
  */
 
+export declare const internalGroqTypeReferenceTo: unique symbol;
+
 // Source: schema.json
+export type InternalLink = {
+  linkText?: string;
+  slug?: Slug;
+};
+
+export type ExternalLink = {
+  linkText?: string;
+  url?: string;
+};
+
+export type Overlay = {
+  coverage?: 'none' | 'fullImage' | 'textOnly';
+  color?: SiteColorsSelector;
+  opacity?: 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100;
+};
+
 export type VerticalAlign = 'top' | 'center' | 'bottom';
+
+export type TextBlock = {
+  _type: 'textBlock';
+  title?: string;
+  subtitle?: string;
+  body?: string;
+  alignment?: HorizontalAlign;
+};
 
 export type SiteColorsSelector =
   | 'white'
@@ -26,7 +52,7 @@ export type SiteColorsSelector =
 
 export type SecondLevelLinks = {
   _type: 'secondLevelLinks';
-  secondLevelLink: BasicLink;
+  secondLevelLink?: BasicLink;
   thirdLevelLinks?: Array<
     {
       _key: string;
@@ -34,32 +60,30 @@ export type SecondLevelLinks = {
   >;
 };
 
+export type RichImage = {
+  _type: 'richImage';
+  imageAsset?: CloudinaryAsset;
+  altText?: string;
+};
+
 export type LinkWithIcon = {
   _type: 'linkWithIcon';
-  icon: string;
-  link: BasicLink;
+  icon?: InlineSvg;
+  link?: BasicLink;
 };
 
 export type ImageTextBlock = {
   _type: 'imageTextBlock';
-  image: RichImage;
-  text: TextBlock;
+  image?: RichImage;
+  text?: TextBlock;
   imageAlignment?: 'left' | 'right';
-};
-
-export type TextBlock = {
-  _type: 'textBlock';
-  title?: string;
-  subtitle?: string;
-  body?: string;
-  alignment?: 'left' | 'center' | 'right';
 };
 
 export type HorizontalAlign = 'left' | 'center' | 'right';
 
 export type HeroBlock = {
   _type: 'heroBlock';
-  image: RichImage;
+  image?: RichImage;
   isFullWidth?: boolean;
   bgColor?: SiteColorsSelector;
   title?: string;
@@ -71,17 +95,7 @@ export type HeroBlock = {
   ctaButton?: CtaButton;
   textAlignment?: HorizontalAlign;
   textBlockAlignment?: ContentAlign;
-  overlay?: {
-    coverage?: 'none' | 'fullImage' | 'textOnly';
-    color?: SiteColorsSelector;
-    opacity?: 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100;
-  };
-};
-
-export type RichImage = {
-  _type: 'richImage';
-  imageAsset: CloudinaryAsset;
-  altText?: string;
+  overlay?: Overlay;
 };
 
 export type Font = 'serif' | 'sans-serif' | 'mono';
@@ -115,12 +129,26 @@ export type ContentAlign = {
 
 export type CarouselBlock = {
   _type: 'carouselBlock';
-  images: Array<
+  images?: Array<
     {
       _key: string;
     } & RichImage
   >;
   direction?: 'horizontal' | 'vertical';
+};
+
+export type BasicLink = {
+  _type: 'basicLink';
+  linkType?: 'internal' | 'external';
+  internalLink?: InternalLink;
+  externalLink?: ExternalLink;
+};
+
+export type Seo = {
+  _type: 'seo';
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: Array<string>;
 };
 
 export type NavTab = {
@@ -133,27 +161,14 @@ export type NavTab = {
   >;
 };
 
-export type BasicLink = {
-  _type: 'basicLink';
-  internalLink?: {
-    linkText: string;
-    slug: Slug;
-  };
-  externalLink?: {
-    linkText: string;
-    url: string;
-  };
-};
-
-export type SiteSettings = {
-  _id: string;
-  _type: 'siteSettings';
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  mainNav?: MainNav;
-  footer?: Footer;
-  seo: Seo;
+export type MainNav = {
+  _type: 'mainNav';
+  companyLogo?: InlineSvg;
+  navTabs?: Array<
+    {
+      _key: string;
+    } & NavTab
+  >;
 };
 
 export type Footer = {
@@ -176,14 +191,24 @@ export type Footer = {
   copyrightText?: string;
 };
 
-export type MainNav = {
-  _type: 'mainNav';
-  companyLogo?: string;
-  navTabs?: Array<
-    {
-      _key: string;
-    } & NavTab
-  >;
+export type SiteSettings = {
+  _id: string;
+  _type: 'siteSettings';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  mainNav?: MainNav;
+  footer?: Footer;
+  seo?: Seo;
+};
+
+export type InlineSvg = string;
+
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: 'reference';
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: 'sanity.imageAsset';
 };
 
 export type ProductVariant = {
@@ -196,17 +221,41 @@ export type ProductVariant = {
   variantSlug?: Slug;
   price?: number;
   variantImage?: {
-    asset?: {
-      _ref: string;
-      _type: 'reference';
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: 'sanity.imageAsset';
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     _type: 'image';
   };
+};
+
+export type SanityImageCrop = {
+  _type: 'sanity.imageCrop';
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: 'sanity.imageHotspot';
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
+export type Slug = {
+  _type: 'slug';
+  current?: string;
+  source?: string;
+};
+
+export type ProductVariantReference = {
+  _ref: string;
+  _type: 'reference';
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: 'productVariant';
 };
 
 export type ParentProduct = {
@@ -215,29 +264,22 @@ export type ParentProduct = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  sku: number;
-  productTitle: string;
-  productSlug: Slug;
-  price: number;
+  sku?: number;
+  productTitle?: string;
+  productSlug?: Slug;
+  price?: number;
   productImage?: {
-    asset?: {
-      _ref: string;
-      _type: 'reference';
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: 'sanity.imageAsset';
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     _type: 'image';
   };
-  productVariants?: Array<{
-    _ref: string;
-    _type: 'reference';
-    _weak?: boolean;
-    _key: string;
-    [internalGroqTypeReferenceTo]?: 'productVariant';
-  }>;
+  productVariants?: Array<
+    {
+      _key: string;
+    } & ProductVariantReference
+  >;
 };
 
 export type Homepage = {
@@ -249,26 +291,6 @@ export type Homepage = {
   title?: string;
   contentBlocks?: ContentBlocks;
   seo?: Seo;
-};
-
-export type Seo = {
-  _type: 'seo';
-  metaTitle?: string;
-  metaDescription?: string;
-  metaKeywords?: Array<string>;
-};
-
-export type CloudinaryAssetContextCustom = {
-  _type: 'cloudinary.assetContextCustom';
-  alt?: string;
-  caption?: string;
-};
-
-export type CloudinaryAssetDerived = {
-  _type: 'cloudinary.assetDerived';
-  raw_transformation?: string;
-  url?: string;
-  secure_url?: string;
 };
 
 export type CloudinaryAsset = {
@@ -295,12 +317,23 @@ export type CloudinaryAsset = {
   context?: CloudinaryAssetContext;
 };
 
+export type CloudinaryAssetContextCustom = {
+  _type: 'cloudinary.assetContextCustom';
+  alt?: string;
+  caption?: string;
+};
+
 export type CloudinaryAssetContext = {
   _type: 'cloudinary.assetContext';
   custom?: CloudinaryAssetContextCustom;
 };
 
-export type InlineSvg = string;
+export type CloudinaryAssetDerived = {
+  _type: 'cloudinary.assetDerived';
+  raw_transformation?: string;
+  url?: string;
+  secure_url?: string;
+};
 
 export type Color = {
   _type: 'color';
@@ -361,20 +394,16 @@ export type SanityImageDimensions = {
   aspectRatio?: number;
 };
 
-export type SanityImageHotspot = {
-  _type: 'sanity.imageHotspot';
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
-export type SanityImageCrop = {
-  _type: 'sanity.imageCrop';
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
+export type SanityImageMetadata = {
+  _type: 'sanity.imageMetadata';
+  location?: Geopoint;
+  dimensions?: SanityImageDimensions;
+  palette?: SanityImagePalette;
+  lqip?: string;
+  blurHash?: string;
+  thumbHash?: string;
+  hasAlpha?: boolean;
+  isOpaque?: boolean;
 };
 
 export type SanityFileAsset = {
@@ -397,6 +426,13 @@ export type SanityFileAsset = {
   path?: string;
   url?: string;
   source?: SanityAssetSourceData;
+};
+
+export type SanityAssetSourceData = {
+  _type: 'sanity.assetSourceData';
+  name?: string;
+  id?: string;
+  url?: string;
 };
 
 export type SanityImageAsset = {
@@ -422,17 +458,6 @@ export type SanityImageAsset = {
   source?: SanityAssetSourceData;
 };
 
-export type SanityImageMetadata = {
-  _type: 'sanity.imageMetadata';
-  location?: Geopoint;
-  dimensions?: SanityImageDimensions;
-  palette?: SanityImagePalette;
-  lqip?: string;
-  blurHash?: string;
-  hasAlpha?: boolean;
-  isOpaque?: boolean;
-};
-
 export type Geopoint = {
   _type: 'geopoint';
   lat?: number;
@@ -440,48 +465,43 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type Slug = {
-  _type: 'slug';
-  current: string;
-  source?: string;
-};
-
-export type SanityAssetSourceData = {
-  _type: 'sanity.assetSourceData';
-  name?: string;
-  id?: string;
-  url?: string;
-};
-
 export type AllSanitySchemaTypes =
+  | InternalLink
+  | ExternalLink
+  | Overlay
   | VerticalAlign
+  | TextBlock
   | SiteColorsSelector
   | SecondLevelLinks
+  | RichImage
   | LinkWithIcon
   | ImageTextBlock
-  | TextBlock
   | HorizontalAlign
   | HeroBlock
-  | RichImage
   | Font
   | CtaButton
   | ContentBlocks
   | ContentAlign
   | CarouselBlock
-  | NavTab
   | BasicLink
-  | SiteSettings
-  | Footer
+  | Seo
+  | NavTab
   | MainNav
+  | Footer
+  | SiteSettings
+  | InlineSvg
+  | SanityImageAssetReference
   | ProductVariant
+  | SanityImageCrop
+  | SanityImageHotspot
+  | Slug
+  | ProductVariantReference
   | ParentProduct
   | Homepage
-  | Seo
-  | CloudinaryAssetContextCustom
-  | CloudinaryAssetDerived
   | CloudinaryAsset
+  | CloudinaryAssetContextCustom
   | CloudinaryAssetContext
-  | InlineSvg
+  | CloudinaryAssetDerived
   | Color
   | RgbaColor
   | HsvaColor
@@ -489,20 +509,16 @@ export type AllSanitySchemaTypes =
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
-  | SanityImageHotspot
-  | SanityImageCrop
-  | SanityFileAsset
-  | SanityImageAsset
   | SanityImageMetadata
-  | Geopoint
-  | Slug
-  | SanityAssetSourceData;
-export declare const internalGroqTypeReferenceTo: unique symbol;
+  | SanityFileAsset
+  | SanityAssetSourceData
+  | SanityImageAsset
+  | Geopoint;
+
 // Source: src/lib/groqQueries/queries/homepage.ts
 // Variable: HOMEPAGE_QUERY
-// Query: *[_type == "homepage"][0]{  _type,  contentBlocks[]{      _key,  _type == "heroBlock" => {    _type,      _type,  image{      _key,  _type,  imageAsset{    _type,    _key,    _version,    public_id,    resource_type,    secure_url,    width,    height,    duration,    tags  },  altText  },  isFullWidth,  bgColor,  title,  subtitle,  textColor,  showTextOutline,  textOutlineColor,  textOutlineSize,  ctaButton{      _type,  link{    internalLink{      _type,      linkText,      slug{        current      }    },    externalLink{      _type,      linkText,      url    }  },  isDark  },  textAlignment,  textBlockAlignment{      horizontalAlign,  verticalAlign  },  overlay{    coverage,    color,    opacity  }  },  _type == "textBlock" => {    _type,      _type,  title,  subtitle,  body,  alignment  },  _type == "imageTextBlock" => {    _type,      _type,  image{      _key,  _type,  imageAsset{    _type,    _key,    _version,    public_id,    resource_type,    secure_url,    width,    height,    duration,    tags  },  altText  },  text{      _type,  title,  subtitle,  body,  alignment  },  imageAlignment  },  _type == "carouselBlock" => {    _type,      _type,  images[]{      _key,  _type,  imageAsset{    _type,    _key,    _version,    public_id,    resource_type,    secure_url,    width,    height,    duration,    tags  },  altText  },  direction  }  },    metaTitle,  metaDescription,  metaKeywords[]}
-export type HOMEPAGE_QUERYResult = {
-  _type: 'homepage';
+// Query: *[_type == "homepage"][0]{  contentBlocks[]{      _key,  _type == "heroBlock" => {      _type,  image{      _key,  _type,  imageAsset{    _type,    _key,    _version,    public_id,    resource_type,    secure_url,    width,    height,    duration,    tags  },  altText  },  isFullWidth,  bgColor,  title,  subtitle,  textColor,  showTextOutline,  textOutlineColor,  textOutlineSize,  ctaButton{      _type,  link{    internalLink{      _type,      linkText,      slug{        current      }    },    externalLink{      _type,      linkText,      url    }  },  isDark  },  textAlignment,  textBlockAlignment{      horizontalAlign,  verticalAlign  },  overlay{    coverage,    color,    opacity  }  },  _type == "textBlock" => {      _type,  title,  subtitle,  body,  alignment  },  _type == "imageTextBlock" => {      _type,  image{      _key,  _type,  imageAsset{    _type,    _key,    _version,    public_id,    resource_type,    secure_url,    width,    height,    duration,    tags  },  altText  },  text{      _type,  title,  subtitle,  body,  alignment  },  imageAlignment  },  _type == "carouselBlock" => {      _type,  images[]{      _key,  _type,  imageAsset{    _type,    _key,    _version,    public_id,    resource_type,    secure_url,    width,    height,    duration,    tags  },  altText  },  direction  }  },    metaTitle,  metaDescription,  metaKeywords[]}
+export type HOMEPAGE_QUERY_RESULT = {
   contentBlocks: Array<
     | {
         _key: string;
@@ -521,9 +537,9 @@ export type HOMEPAGE_QUERYResult = {
             height: number | null;
             duration: number | null;
             tags: Array<string> | null;
-          };
+          } | null;
           altText: string | null;
-        }>;
+        }> | null;
         direction: 'horizontal' | 'vertical' | null;
       }
     | {
@@ -543,9 +559,9 @@ export type HOMEPAGE_QUERYResult = {
             height: number | null;
             duration: number | null;
             tags: Array<string> | null;
-          };
+          } | null;
           altText: string | null;
-        };
+        } | null;
         isFullWidth: boolean | null;
         bgColor: SiteColorsSelector | null;
         title: string | null;
@@ -559,15 +575,15 @@ export type HOMEPAGE_QUERYResult = {
           link: {
             internalLink: {
               _type: null;
-              linkText: string;
+              linkText: string | null;
               slug: {
-                current: string;
-              };
+                current: string | null;
+              } | null;
             } | null;
             externalLink: {
               _type: null;
-              linkText: string;
-              url: string;
+              linkText: string | null;
+              url: string | null;
             } | null;
           } | null;
           isDark: boolean | null;
@@ -600,16 +616,16 @@ export type HOMEPAGE_QUERYResult = {
             height: number | null;
             duration: number | null;
             tags: Array<string> | null;
-          };
+          } | null;
           altText: string | null;
-        };
+        } | null;
         text: {
           _type: 'textBlock';
           title: string | null;
           subtitle: string | null;
           body: string | null;
-          alignment: 'center' | 'left' | 'right' | null;
-        };
+          alignment: HorizontalAlign | null;
+        } | null;
         imageAlignment: 'left' | 'right' | null;
       }
     | {
@@ -618,7 +634,7 @@ export type HOMEPAGE_QUERYResult = {
         title: string | null;
         subtitle: string | null;
         body: string | null;
-        alignment: 'center' | 'left' | 'right' | null;
+        alignment: HorizontalAlign | null;
       }
   > | null;
   metaTitle: null;
@@ -629,22 +645,22 @@ export type HOMEPAGE_QUERYResult = {
 // Source: src/lib/groqQueries/queries/siteSettings.ts
 // Variable: SITE_SETTINGS_QUERY
 // Query: *[_type == "siteSettings"][0]{  mainNav{    _type,    companyLogo,    navTabs[]{      _type,      _key,      link{          _type,  internalLink{    linkText,    slug  },  externalLink{    linkText,    url  }      },      secondLevelLinks[]{        _type,        _key,        secondLevelLink{            _type,  internalLink{    linkText,    slug  },  externalLink{    linkText,    url  }        },        thirdLevelLinks[]{          _key,            _type,  internalLink{    linkText,    slug  },  externalLink{    linkText,    url  }        }      }    }  },  footer{    _type,    legalLinks[]{      _key,        _type,  internalLink{    linkText,    slug  },  externalLink{    linkText,    url  }    },    siteLinks[]{      _key,        _type,  internalLink{    linkText,    slug  },  externalLink{    linkText,    url  }    },    socialLinks[]{      _key,      icon,      link{        externalLink{          url,          linkText        }      }    },    copyrightText  }}
-export type SITE_SETTINGS_QUERYResult = {
+export type SITE_SETTINGS_QUERY_RESULT = {
   mainNav: {
     _type: 'mainNav';
-    companyLogo: string | null;
+    companyLogo: InlineSvg | null;
     navTabs: Array<{
       _type: 'navTab';
       _key: string;
       link: {
         _type: 'basicLink';
         internalLink: {
-          linkText: string;
-          slug: Slug;
+          linkText: string | null;
+          slug: Slug | null;
         } | null;
         externalLink: {
-          linkText: string;
-          url: string;
+          linkText: string | null;
+          url: string | null;
         } | null;
       } | null;
       secondLevelLinks: Array<{
@@ -653,24 +669,24 @@ export type SITE_SETTINGS_QUERYResult = {
         secondLevelLink: {
           _type: 'basicLink';
           internalLink: {
-            linkText: string;
-            slug: Slug;
+            linkText: string | null;
+            slug: Slug | null;
           } | null;
           externalLink: {
-            linkText: string;
-            url: string;
+            linkText: string | null;
+            url: string | null;
           } | null;
-        };
+        } | null;
         thirdLevelLinks: Array<{
           _key: string;
           _type: 'basicLink';
           internalLink: {
-            linkText: string;
-            slug: Slug;
+            linkText: string | null;
+            slug: Slug | null;
           } | null;
           externalLink: {
-            linkText: string;
-            url: string;
+            linkText: string | null;
+            url: string | null;
           } | null;
         }> | null;
       }> | null;
@@ -682,55 +698,60 @@ export type SITE_SETTINGS_QUERYResult = {
       _key: string;
       _type: 'basicLink';
       internalLink: {
-        linkText: string;
-        slug: Slug;
+        linkText: string | null;
+        slug: Slug | null;
       } | null;
       externalLink: {
-        linkText: string;
-        url: string;
+        linkText: string | null;
+        url: string | null;
       } | null;
     }> | null;
     siteLinks: Array<{
       _key: string;
       _type: 'basicLink';
       internalLink: {
-        linkText: string;
-        slug: Slug;
+        linkText: string | null;
+        slug: Slug | null;
       } | null;
       externalLink: {
-        linkText: string;
-        url: string;
+        linkText: string | null;
+        url: string | null;
       } | null;
     }> | null;
     socialLinks: Array<{
       _key: string;
-      icon: string;
+      icon: InlineSvg | null;
       link: {
         externalLink: {
-          url: string;
-          linkText: string;
+          url: string | null;
+          linkText: string | null;
         } | null;
-      };
+      } | null;
     }> | null;
     copyrightText: string | null;
   } | null;
 } | null;
+
+// Source: src/lib/groqQueries/queries/siteSettings.ts
 // Variable: SITEWIDE_METADATA_QUERY
 // Query: *[_type == "siteSettings"][0]{  seo{    metaTitle,    metaDescription,    metaKeywords[]  }}
-export type SITEWIDE_METADATA_QUERYResult = {
+export type SITEWIDE_METADATA_QUERY_RESULT = {
   seo: {
     metaTitle: string | null;
     metaDescription: string | null;
     metaKeywords: Array<string> | null;
-  };
+  } | null;
 } | null;
 
 // Query TypeMap
-import '@sanity/client';
-declare module '@sanity/client' {
+declare global {
   interface SanityQueries {
-    '*[_type == "homepage"][0]{\n  _type,\n  contentBlocks[]{\n    \n  _key,\n  _type == "heroBlock" => {\n    _type,\n    \n  _type,\n  image{\n    \n  _key,\n  _type,\n  imageAsset{\n    _type,\n    _key,\n    _version,\n    public_id,\n    resource_type,\n    secure_url,\n    width,\n    height,\n    duration,\n    tags\n  },\n  altText\n\n  },\n  isFullWidth,\n  bgColor,\n  title,\n  subtitle,\n  textColor,\n  showTextOutline,\n  textOutlineColor,\n  textOutlineSize,\n  ctaButton{\n    \n  _type,\n  link{\n    internalLink{\n      _type,\n      linkText,\n      slug{\n        current\n      }\n    },\n    externalLink{\n      _type,\n      linkText,\n      url\n    }\n  },\n  isDark\n\n  },\n  textAlignment,\n  textBlockAlignment{\n    \n  horizontalAlign,\n  verticalAlign\n\n  },\n  overlay{\n    coverage,\n    color,\n    opacity\n  }\n\n  },\n  _type == "textBlock" => {\n    _type,\n    \n  _type,\n  title,\n  subtitle,\n  body,\n  alignment\n\n  },\n  _type == "imageTextBlock" => {\n    _type,\n    \n  _type,\n  image{\n    \n  _key,\n  _type,\n  imageAsset{\n    _type,\n    _key,\n    _version,\n    public_id,\n    resource_type,\n    secure_url,\n    width,\n    height,\n    duration,\n    tags\n  },\n  altText\n\n  },\n  text{\n    \n  _type,\n  title,\n  subtitle,\n  body,\n  alignment\n\n  },\n  imageAlignment\n\n  },\n  _type == "carouselBlock" => {\n    _type,\n    \n  _type,\n  images[]{\n    \n  _key,\n  _type,\n  imageAsset{\n    _type,\n    _key,\n    _version,\n    public_id,\n    resource_type,\n    secure_url,\n    width,\n    height,\n    duration,\n    tags\n  },\n  altText\n\n  },\n  direction\n\n  }\n\n  },\n  \n  metaTitle,\n  metaDescription,\n  metaKeywords[]\n\n}': HOMEPAGE_QUERYResult;
-    '*[_type == "siteSettings"][0]{\n  mainNav{\n    _type,\n    companyLogo,\n    navTabs[]{\n      _type,\n      _key,\n      link{\n        \n  _type,\n  internalLink{\n    linkText,\n    slug\n  },\n  externalLink{\n    linkText,\n    url\n  }\n\n      },\n      secondLevelLinks[]{\n        _type,\n        _key,\n        secondLevelLink{\n          \n  _type,\n  internalLink{\n    linkText,\n    slug\n  },\n  externalLink{\n    linkText,\n    url\n  }\n\n        },\n        thirdLevelLinks[]{\n          _key,\n          \n  _type,\n  internalLink{\n    linkText,\n    slug\n  },\n  externalLink{\n    linkText,\n    url\n  }\n\n        }\n      }\n    }\n  },\n  footer{\n    _type,\n    legalLinks[]{\n      _key,\n      \n  _type,\n  internalLink{\n    linkText,\n    slug\n  },\n  externalLink{\n    linkText,\n    url\n  }\n\n    },\n    siteLinks[]{\n      _key,\n      \n  _type,\n  internalLink{\n    linkText,\n    slug\n  },\n  externalLink{\n    linkText,\n    url\n  }\n\n    },\n    socialLinks[]{\n      _key,\n      icon,\n      link{\n        externalLink{\n          url,\n          linkText\n        }\n      }\n    },\n    copyrightText\n  }\n}': SITE_SETTINGS_QUERYResult;
-    '*[_type == "siteSettings"][0]{\n  seo{\n    metaTitle,\n    metaDescription,\n    metaKeywords[]\n  }\n}': SITEWIDE_METADATA_QUERYResult;
+    '*[_type == "homepage"][0]{\n  contentBlocks[]{\n    \n  _key,\n  _type == "heroBlock" => {\n    \n  _type,\n  image{\n    \n  _key,\n  _type,\n  imageAsset{\n    _type,\n    _key,\n    _version,\n    public_id,\n    resource_type,\n    secure_url,\n    width,\n    height,\n    duration,\n    tags\n  },\n  altText\n\n  },\n  isFullWidth,\n  bgColor,\n  title,\n  subtitle,\n  textColor,\n  showTextOutline,\n  textOutlineColor,\n  textOutlineSize,\n  ctaButton{\n    \n  _type,\n  link{\n    internalLink{\n      _type,\n      linkText,\n      slug{\n        current\n      }\n    },\n    externalLink{\n      _type,\n      linkText,\n      url\n    }\n  },\n  isDark\n\n  },\n  textAlignment,\n  textBlockAlignment{\n    \n  horizontalAlign,\n  verticalAlign\n\n  },\n  overlay{\n    coverage,\n    color,\n    opacity\n  }\n\n  },\n  _type == "textBlock" => {\n    \n  _type,\n  title,\n  subtitle,\n  body,\n  alignment\n\n  },\n  _type == "imageTextBlock" => {\n    \n  _type,\n  image{\n    \n  _key,\n  _type,\n  imageAsset{\n    _type,\n    _key,\n    _version,\n    public_id,\n    resource_type,\n    secure_url,\n    width,\n    height,\n    duration,\n    tags\n  },\n  altText\n\n  },\n  text{\n    \n  _type,\n  title,\n  subtitle,\n  body,\n  alignment\n\n  },\n  imageAlignment\n\n  },\n  _type == "carouselBlock" => {\n    \n  _type,\n  images[]{\n    \n  _key,\n  _type,\n  imageAsset{\n    _type,\n    _key,\n    _version,\n    public_id,\n    resource_type,\n    secure_url,\n    width,\n    height,\n    duration,\n    tags\n  },\n  altText\n\n  },\n  direction\n\n  }\n\n  },\n  \n  metaTitle,\n  metaDescription,\n  metaKeywords[]\n\n}': HOMEPAGE_QUERY_RESULT;
+    '*[_type == "siteSettings"][0]{\n  mainNav{\n    _type,\n    companyLogo,\n    navTabs[]{\n      _type,\n      _key,\n      link{\n        \n  _type,\n  internalLink{\n    linkText,\n    slug\n  },\n  externalLink{\n    linkText,\n    url\n  }\n\n      },\n      secondLevelLinks[]{\n        _type,\n        _key,\n        secondLevelLink{\n          \n  _type,\n  internalLink{\n    linkText,\n    slug\n  },\n  externalLink{\n    linkText,\n    url\n  }\n\n        },\n        thirdLevelLinks[]{\n          _key,\n          \n  _type,\n  internalLink{\n    linkText,\n    slug\n  },\n  externalLink{\n    linkText,\n    url\n  }\n\n        }\n      }\n    }\n  },\n  footer{\n    _type,\n    legalLinks[]{\n      _key,\n      \n  _type,\n  internalLink{\n    linkText,\n    slug\n  },\n  externalLink{\n    linkText,\n    url\n  }\n\n    },\n    siteLinks[]{\n      _key,\n      \n  _type,\n  internalLink{\n    linkText,\n    slug\n  },\n  externalLink{\n    linkText,\n    url\n  }\n\n    },\n    socialLinks[]{\n      _key,\n      icon,\n      link{\n        externalLink{\n          url,\n          linkText\n        }\n      }\n    },\n    copyrightText\n  }\n}': SITE_SETTINGS_QUERY_RESULT;
+    '*[_type == "siteSettings"][0]{\n  seo{\n    metaTitle,\n    metaDescription,\n    metaKeywords[]\n  }\n}': SITEWIDE_METADATA_QUERY_RESULT;
   }
+}
+// Lets @sanity/client releases that predate the global registry read it too
+declare module '@sanity/client' {
+  interface SanityQueries extends globalThis.SanityQueries {}
 }

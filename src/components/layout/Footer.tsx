@@ -14,7 +14,7 @@ const Footer = ({ footerData }: FooterProps) => {
   const generateLinks = (linkSection: BasicLinkRes) => {
     return linkSection?.map(({ _key, internalLink, externalLink }) => (
       <li key={_key}>
-        {internalLink ? (
+        {internalLink && internalLink.slug ? (
           <Link href={`/${internalLink.slug.current}`}>
             {internalLink.linkText}
           </Link>
@@ -46,23 +46,29 @@ const Footer = ({ footerData }: FooterProps) => {
           {copyrightText && <p>© {copyrightText}</p>}
 
           <ul className="flex justify-center">
-            {socialLinks?.map(({ _key, icon, link }) => (
-              <li key={_key} className="pr-5">
-                <a
-                  href={link?.externalLink?.url}
-                  aria-label={
-                    link?.externalLink?.linkText
-                      ? link?.externalLink.linkText
-                      : `Social media link: ${link.externalLink?.url}`
-                  }
-                >
-                  <div
-                    className="size-10 sm:size-15"
-                    dangerouslySetInnerHTML={{ __html: cleanSVG(icon) }}
-                  />
-                </a>
-              </li>
-            ))}
+            {socialLinks?.map(({ _key, icon, link }) => {
+              if (link?.externalLink?.url) {
+                return (
+                  <li key={_key} className="pr-5">
+                    <a
+                      href={link.externalLink.url}
+                      aria-label={
+                        link?.externalLink?.linkText
+                          ? link?.externalLink.linkText
+                          : `Social media link: ${link.externalLink?.url}`
+                      }
+                    >
+                      {icon && (
+                        <div
+                          className="size-10 sm:size-15"
+                          dangerouslySetInnerHTML={{ __html: cleanSVG(icon) }}
+                        />
+                      )}
+                    </a>
+                  </li>
+                );
+              }
+            })}
           </ul>
         </div>
       </div>

@@ -22,14 +22,14 @@ const Carousel = ({ cards, direction }: CarouselProps) => {
   });
 
   useEffect(() => {
-    if (emblaApi && cards.length > 4) {
+    if (emblaApi && cards && cards.length > 4) {
       emblaApi.reInit({
         loop: true,
         align: 'start',
         axis: direction === 'vertical' ? 'y' : 'x'
       });
     }
-  }, [emblaApi, cards.length, direction]);
+  }, [emblaApi, cards, direction]);
 
   if (!cards || !Array.isArray(cards) || !cards.length) {
     throw new Error('Invalid cards provided to Carousel component');
@@ -48,22 +48,26 @@ const Carousel = ({ cards, direction }: CarouselProps) => {
           aria-roledescription="carousel"
         >
           <div className="flex h-full w-full">
-            {cards.map((slide, idx) => (
-              <div
-                key={slide._key}
-                className="relative mr-[1%] ml-[1%] h-full flex-[0_0_26%]"
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`Slide ${idx + 1} of ${cards.length}: ${slide.altText}`}
-              >
-                <CloudinaryImg
-                  src={slide.imageAsset.public_id!}
-                  alt={slide.altText!}
-                  sizes="25vw"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            ))}
+            {cards.map((slide, idx) => {
+              if (slide?.imageAsset) {
+                return (
+                  <div
+                    key={slide._key}
+                    className="relative mr-[1%] ml-[1%] h-full flex-[0_0_26%]"
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`Slide ${idx + 1} of ${cards.length}: ${slide.altText}`}
+                  >
+                    <CloudinaryImg
+                      src={slide.imageAsset.public_id!}
+                      alt={slide.altText!}
+                      sizes="25vw"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                );
+              }
+            })}
           </div>
           <div className="absolute inset-0 z-10 flex items-center justify-between px-4">
             <Button

@@ -40,6 +40,7 @@ type UserSignup = z.infer<typeof signupFormSchema>;
 type UserLogin = z.infer<typeof loginFormSchema>;
 // TODO: make a new type that only grabs necessary data from user
 type UserSelect = z.infer<typeof userSelectSchema>;
+type UserBasic = Pick<UserSelect, 'id' | 'role'>;
 
 export {
   rolesZodEnum,
@@ -50,5 +51,6 @@ export {
   userSelectSchema,
   type UserSignup,
   type UserLogin,
-  type UserSelect
+  type UserSelect,
+  type UserBasic
 };

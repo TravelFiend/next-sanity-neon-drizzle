@@ -52,3 +52,12 @@ storybook-static
 
 # linting
 .eslintcache
+
+# ai
+.pi
+.agents
+.continue
+piolium
+skills-lock.json
+.qwen/
+.claude/

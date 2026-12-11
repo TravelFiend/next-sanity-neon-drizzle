@@ -1,5 +1,9 @@
 import { defineQuery } from 'next-sanity';
 import { sanityFetch } from '@/sanity/utils/live';
+import type {
+  SITE_SETTINGS_QUERY_RESULT,
+  SITEWIDE_METADATA_QUERY_RESULT
+} from '@sanityTypes/generatedTypes';
 
 const BasicLinkFragment = `
   _type,
@@ -60,18 +64,19 @@ const SITE_SETTINGS_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
   }
 }`);
 
-const getSiteSettings = async () => {
-  try {
-    const { data } = await sanityFetch({
-      query: SITE_SETTINGS_QUERY
-    });
+const getSiteSettings =
+  async (): Promise<SITE_SETTINGS_QUERY_RESULT | null> => {
+    try {
+      const { data } = await sanityFetch({
+        query: SITE_SETTINGS_QUERY
+      });
 
-    return data;
-  } catch (err) {
-    console.error(`Error fetching site settings: ${err}`);
-    return null;
-  }
-};
+      return data as SITE_SETTINGS_QUERY_RESULT;
+    } catch (err) {
+      console.error(`Error fetching site settings: ${err}`);
+      return null;
+    }
+  };
 
 const SITEWIDE_METADATA_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
   seo{
@@ -81,19 +86,20 @@ const SITEWIDE_METADATA_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
   }
 }`);
 
-const getSitewideMetaData = async () => {
-  try {
-    const { data } = await sanityFetch({
-      query: SITEWIDE_METADATA_QUERY,
-      // Metadata should never contain stega
-      stega: false
-    });
+const getSitewideMetaData =
+  async (): Promise<SITEWIDE_METADATA_QUERY_RESULT | null> => {
+    try {
+      const { data } = await sanityFetch({
+        query: SITEWIDE_METADATA_QUERY,
+        // Metadata should never contain stega
+        stega: false
+      });
 
-    return data;
-  } catch (err) {
-    console.error(`Error fetching site-wide metadata: ${err}`);
-    return null;
-  }
-};
+      return data as SITEWIDE_METADATA_QUERY_RESULT;
+    } catch (err) {
+      console.error(`Error fetching site-wide metadata: ${err}`);
+      return null;
+    }
+  };
 
 export { getSiteSettings, getSitewideMetaData };

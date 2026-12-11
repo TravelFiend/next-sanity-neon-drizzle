@@ -21,6 +21,7 @@ import type {
   OAuthProvider
 } from '@/_drizzle/schemas/usersDrizzle';
 import type { ActionState } from '@/types/actions';
+import { revalidatePath } from 'next/cache';
 
 const signup = async (
   prevState: unknown,
@@ -140,6 +141,7 @@ const login = async (
 
 const logout = async () => {
   await removeSessionUser();
+  revalidatePath('/', 'layout');
   redirect('/');
 };
 

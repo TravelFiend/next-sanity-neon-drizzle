@@ -1,23 +1,31 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import MainHeader from '../../mainHeader/MainHeader';
+import MainHeaderView from '../../mainHeader/MainHeaderView';
 import { mainHeaderMock } from '@/components/layout/testing/__mocks__/mainHeaderMock';
+import { basicUserMock } from '@/components/layout/testing/__mocks__/userMock';
 
 const meta = {
   title: 'Layout/MainHeader',
-  component: MainHeader,
+  component: MainHeaderView,
   parameters: {
     layout: 'fullscreen'
   },
   tags: ['autodocs'],
   args: {
-    navData: mainHeaderMock
+    navData: mainHeaderMock,
+    user: null
   }
-} satisfies Meta<typeof MainHeader>;
+} satisfies Meta<typeof MainHeaderView>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const LoggedIn: Story = {
+  args: {
+    user: basicUserMock
+  }
+};
 
 export const NoLogo: Story = {
   args: {

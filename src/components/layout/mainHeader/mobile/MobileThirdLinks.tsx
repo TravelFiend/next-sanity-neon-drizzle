@@ -27,37 +27,44 @@ const MobileThirdLinks = ({
       aria-hidden={!isOpen}
       data-testid="thirdLinks"
     >
-      {thirdLevelLinks.map(({ _key: grandChildKey, internalLink }, idx) => (
-        <Fragment key={grandChildKey}>
-          {idx === 0 && parentLink && childSlug ? (
-            <>
-              <li key={grandChildKey}>
-                <Link
-                  href={`/${parentLink}/${childSlug}`}
-                  className="font-semibold"
-                >
-                  BROWSE ALL {childText?.toUpperCase()}
-                </Link>
-              </li>
+      {thirdLevelLinks.map(({ _key: grandChildKey, internalLink }, idx) => {
+        const linkTabIndex = isOpen ? undefined : -1;
+
+        return (
+          <Fragment key={grandChildKey}>
+            {idx === 0 && parentLink && childSlug ? (
+              <>
+                <li key={grandChildKey}>
+                  <Link
+                    href={`/${parentLink}/${childSlug}`}
+                    className="font-semibold"
+                    tabIndex={linkTabIndex}
+                  >
+                    BROWSE ALL {childText?.toUpperCase()}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${parentLink}/${childSlug}/${internalLink?.slug?.current || ''}`}
+                    tabIndex={linkTabIndex}
+                  >
+                    {internalLink?.linkText}
+                  </Link>
+                </li>
+              </>
+            ) : (
               <li>
                 <Link
                   href={`/${parentLink}/${childSlug}/${internalLink?.slug?.current || ''}`}
+                  tabIndex={linkTabIndex}
                 >
                   {internalLink?.linkText}
                 </Link>
               </li>
-            </>
-          ) : (
-            <li>
-              <Link
-                href={`/${parentLink}/${childSlug}/${internalLink?.slug?.current || ''}`}
-              >
-                {internalLink?.linkText}
-              </Link>
-            </li>
-          )}
-        </Fragment>
-      ))}
+            )}
+          </Fragment>
+        );
+      })}
     </ul>
   );
 };

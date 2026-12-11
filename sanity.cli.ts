@@ -16,5 +16,10 @@ export default defineCliConfig({
   deployment: {
     appId: 'kemzlj6nkw2dxh9uyurx2vhf',
     autoUpdates: true
+  },
+  typegen: {
+    path: 'src/**/*.{ts,tsx,js,jsx}',
+    schema: 'schema.json',
+    generates: './src/sanity/types/generatedTypes.ts'
   }
 });

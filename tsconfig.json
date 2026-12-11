@@ -24,7 +24,13 @@
         "name": "next"
       }
     ],
-    "types": ["bun-types", "jest", "@testing-library/jest-dom", "jest-axe"]
+    "types": [
+      "bun-types",
+      "jest",
+      "@testing-library/jest-dom",
+      "jest-axe",
+      "@types/node"
+    ]
   },
   "include": [
     "global.d.ts",

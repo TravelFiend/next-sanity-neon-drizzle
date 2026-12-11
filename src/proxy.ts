@@ -1,8 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import {
-  getSessionUser,
-  getSessionUserById
-} from './_actions/auth/session.edge';
+import { getSessionUserById } from './_actions/auth/session.edge';
 import { redis } from './redis/redis';
 
 const COOKIE_SESSION_KEY = 'session-id';
@@ -14,7 +11,8 @@ const proxyAuth = async (request: NextRequest) => {
   const pathArray = request.nextUrl.pathname.split('/');
 
   if (protectedCustomerRoutes.includes(`/${pathArray[1]}`)) {
-    const user = await getSessionUser();
+    const sessionId = request.cookies.get(COOKIE_SESSION_KEY)?.value;
+    const user = sessionId ? await getSessionUserById(sessionId) : null;
 
     const url = request.nextUrl.clone();
     if (!user || !user.id) {

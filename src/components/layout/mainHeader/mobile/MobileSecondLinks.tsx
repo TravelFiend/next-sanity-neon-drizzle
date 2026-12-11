@@ -74,7 +74,7 @@ const MobileSecondLinks = ({
                 </Link>
               </li>
             ) : null}
-            {thirdLevelLinks && parentLink && childSlug ? (
+            {thirdLevelLinks && parentLink && childSlug && childText ? (
               <li>
                 <button
                   onClick={() => handleChildLinkClick(child)}

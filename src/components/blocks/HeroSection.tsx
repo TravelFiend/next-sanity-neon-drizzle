@@ -55,13 +55,15 @@ const HeroSection = ({ heroData, index }: HeroSectionProps) => {
           setElementVerticalAlignment(textBlockAlignment?.verticalAlign)
         )}
       >
-        <CloudinaryImg
-          src={image.imageAsset.public_id}
-          alt={image.altText!}
-          className="object-cover"
-          priority={isFirst}
-          sizes="100vw"
-        />
+        {image?.imageAsset && (
+          <CloudinaryImg
+            src={image.imageAsset.public_id}
+            alt={image.altText!}
+            className="object-cover"
+            priority={isFirst}
+            sizes="100vw"
+          />
+        )}
         {overlay?.coverage === 'fullImage' ? (
           <div
             className={`absolute inset-0 z-10 ${setBgColor(overlay.color)} ${setOpacity(overlay.opacity)}`}

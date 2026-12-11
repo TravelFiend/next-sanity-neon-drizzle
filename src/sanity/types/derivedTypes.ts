@@ -1,14 +1,14 @@
 import type {
-  HOMEPAGE_QUERYResult,
-  SITE_SETTINGS_QUERYResult
+  HOMEPAGE_QUERY_RESULT,
+  SITE_SETTINGS_QUERY_RESULT
 } from './generatedTypes';
 
 /* LAYOUT TYPES */
 
 // MainHeader and child components
-export type MainNavRes = NonNullable<SITE_SETTINGS_QUERYResult>['mainNav'];
+export type MainNavRes = NonNullable<SITE_SETTINGS_QUERY_RESULT>['mainNav'];
 export type NotNullMainNavRes = NonNullable<
-  NonNullable<SITE_SETTINGS_QUERYResult>['mainNav']
+  NonNullable<SITE_SETTINGS_QUERY_RESULT>['mainNav']
 >;
 // export type NonNullMainNavRes = NonNullable<MainNavRes>;
 export type NavTabsRes = NonNullable<MainNavRes>['navTabs'];
@@ -22,14 +22,14 @@ export type ThirdLevelLinkRes = NonNullable<
 
 // Footer
 export type FooterRes = NonNullable<
-  NonNullable<SITE_SETTINGS_QUERYResult>['footer']
+  NonNullable<SITE_SETTINGS_QUERY_RESULT>['footer']
 >;
 export type BasicLinkRes = NonNullable<FooterRes>['legalLinks'];
 
 /* CONTENT TYPES */
 
 // Homepage
-export type HomepageRes = NonNullable<HOMEPAGE_QUERYResult>;
+export type HomepageRes = NonNullable<HOMEPAGE_QUERY_RESULT>;
 
 // ContentBlocks
 export type HomepageContentBlocksRes = HomepageRes['contentBlocks'];
