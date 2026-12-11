@@ -4,7 +4,7 @@ const CTAButtonFragment = `
     internalLink{
       _type,
       linkText,
-      "slug"{
+      slug{
         current
       }
     },
