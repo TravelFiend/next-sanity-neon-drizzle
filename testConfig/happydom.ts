@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import { expect as bunExpect } from 'bun:test';
