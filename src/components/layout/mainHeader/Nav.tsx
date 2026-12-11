@@ -64,19 +64,19 @@ const Nav = ({ linkData, user }: LinkDataProps) => {
   };
 
   const mainLinks = linkData?.map(({ _key, link, secondLevelLinks }) => {
-    if (secondLevelLinks) {
+    if (secondLevelLinks && link?.internalLink?.linkText) {
       return (
         <li
           key={_key}
-          id={link?.internalLink?.linkText}
+          id={link.internalLink.linkText}
           className="flex h-full w-full list-none"
         >
           <button
-            id={link?.internalLink?.linkText}
+            id={link.internalLink.linkText}
             className="w-full cursor-pointer items-center text-start hover:text-secondary sm:mr-1 sm:px-4"
             onClick={handleMainLinkClick}
           >
-            <span>{link?.internalLink?.linkText}</span>
+            <span>{link.internalLink.linkText}</span>
             <span className="sm:hidden">&rarr;</span>
           </button>
         </li>

@@ -42,8 +42,8 @@ const DesktopSubNav = ({
     >
       {currentChildren.map(
         ({ _key, secondLevelLink, thirdLevelLinks }, idx) => {
-          const childSlug = secondLevelLink.internalLink?.slug.current;
-          const childText = secondLevelLink.internalLink?.linkText;
+          const childSlug = secondLevelLink?.internalLink?.slug?.current ?? '';
+          const childText = secondLevelLink?.internalLink?.linkText ?? '';
 
           return (
             <Fragment key={_key}>
@@ -60,17 +60,21 @@ const DesktopSubNav = ({
                 {thirdLevelLinks && (
                   <ul key={childText}>
                     {thirdLevelLinks.map(
-                      ({ _key: grandChildKey, internalLink }) => (
-                        <li key={grandChildKey}>
-                          <Link
-                            href={`/${parentLink}/${childSlug}/${internalLink?.slug.current}`}
-                          >
-                            <span className="block">
-                              {internalLink?.linkText}
-                            </span>
-                          </Link>
-                        </li>
-                      )
+                      ({ _key: grandChildKey, internalLink }) => {
+                        if (internalLink?.slug?.current) {
+                          return (
+                            <li key={grandChildKey}>
+                              <Link
+                                href={`/${parentLink}/${childSlug}/${internalLink.slug.current}`}
+                              >
+                                <span className="block">
+                                  {internalLink.linkText}
+                                </span>
+                              </Link>
+                            </li>
+                          );
+                        }
+                      }
                     )}
                   </ul>
                 )}

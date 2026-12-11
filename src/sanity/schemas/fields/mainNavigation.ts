@@ -72,7 +72,7 @@ const isUniqueWithinArray = (
 
   const slugs = new Set<string>();
   return !links.some(linkObj => {
-    const slug = linkObj.secondLevelLink.internalLink?.slug.current;
+    const slug = linkObj.secondLevelLink?.internalLink?.slug?.current;
     if (!slug) return false;
     if (slugs.has(slug)) return true;
     slugs.add(slug);

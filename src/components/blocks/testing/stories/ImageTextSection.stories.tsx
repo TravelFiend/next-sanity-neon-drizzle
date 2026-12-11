@@ -42,7 +42,7 @@ export const CenteredText: Story = {
     imageTextData: {
       ...imageTextMock,
       text: {
-        ...imageTextMock['text'],
+        ...imageTextMock['text']!,
         alignment: 'center'
       }
     }
@@ -54,7 +54,7 @@ export const RightAlignedText: Story = {
     imageTextData: {
       ...imageTextMock,
       text: {
-        ...imageTextMock['text'],
+        ...imageTextMock['text']!,
         alignment: 'right'
       }
     }

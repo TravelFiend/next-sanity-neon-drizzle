@@ -13,10 +13,10 @@ const CTAButton = ({ linkData }: CTAButtonProps) => {
   if (!link) return null;
   const { internalLink, externalLink } = link;
 
-  if (internalLink) {
+  if (internalLink?.slug?.current) {
     return (
       <Link
-        href={`/${internalLink.slug.current}`}
+        href={`/${internalLink.slug.current ?? ''}`}
         className={conditionalClasses(
           'relative top-4 rounded-sm p-4 text-blue-500 hover:underline',
           isDark
@@ -29,7 +29,7 @@ const CTAButton = ({ linkData }: CTAButtonProps) => {
     );
   }
 
-  if (externalLink) {
+  if (externalLink?.url) {
     return (
       <a
         href={externalLink.url}
