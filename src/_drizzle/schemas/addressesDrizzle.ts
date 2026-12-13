@@ -12,6 +12,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { usersTable } from './usersDrizzle';
 import { recipientsTable } from './recipientsDrizzle';
+import { timestamps } from './column.helpers';
 
 // STATES
 const statesTable = pgTable('states', {
@@ -111,7 +112,7 @@ const addressesTable = pgTable(
     recipientId: integer()
       .notNull()
       .references(() => recipientsTable.id, { onDelete: 'restrict' }),
-    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow()
+    ...timestamps
   },
   t => [
     uniqueIndex('unique_full_address').on(
@@ -147,8 +148,7 @@ const usersToAddressesTable = pgTable(
       .references(() => usersTable.id, { onDelete: 'cascade' }),
     addressId: integer()
       .notNull()
-      .references(() => addressesTable.id, { onDelete: 'cascade' }),
-    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow()
+      .references(() => addressesTable.id, { onDelete: 'cascade' })
   },
   t => [
     primaryKey({

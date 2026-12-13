@@ -22,6 +22,8 @@ import type {
 } from '@/_drizzle/schemas/usersDrizzle';
 import type { ActionState } from '@/types/actions';
 import { revalidatePath } from 'next/cache';
+import { setNewUser } from '@/_dal/setters/users';
+import { getExistingUser } from '@/_dal/getters/users';
 
 const signup = async (
   prevState: unknown,
@@ -45,10 +47,7 @@ const signup = async (
   };
 
   try {
-    const [user] = await db.insert(usersTable).values(newUser).returning({
-      id: usersTable.id,
-      role: usersTable.role
-    });
+    const user = await setNewUser(newUser);
 
     await createUserSession(user);
 
@@ -90,15 +89,7 @@ const login = async (
 
   const { email, password }: UserLogin = parsed.data;
 
-  const existingUser = await db.query.usersTable.findFirst({
-    where: eq(usersTable.email, email),
-    columns: {
-      id: true,
-      email: true,
-      password: true,
-      role: true
-    }
-  });
+  const existingUser = await getExistingUser(email);
 
   if (!existingUser) {
     return {

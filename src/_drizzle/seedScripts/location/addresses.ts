@@ -21,7 +21,8 @@ export const seedAddresses = async () => {
         recipientId: funcs.valuesFromArray({
           values: allRecipients.map(recipient => recipient.id)
         }),
-        createdAt: funcs.timestamp()
+        createdAt: funcs.timestamp(),
+        updatedAt: funcs.timestamp()
       }
     }
   }));

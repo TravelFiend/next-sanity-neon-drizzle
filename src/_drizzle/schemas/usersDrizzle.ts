@@ -10,9 +10,10 @@ import {
   primaryKey
 } from 'drizzle-orm/pg-core';
 import { usersToAddressesTable } from './addressesDrizzle';
+import { timestamps } from './column.helpers';
 
 // DRIZZLE USERS
-const rolesEnum = pgEnum('role', ['customer', 'artist', 'musician']);
+const rolesEnum = pgEnum('role', ['admin', 'customer', 'artist', 'musician']);
 
 const usersTable = pgTable('users', {
   id: uuid().primaryKey().defaultRandom(),
@@ -23,11 +24,9 @@ const usersTable = pgTable('users', {
   lastName: varchar({ length: 255 }),
   birthday: date(),
   role: rolesEnum().notNull().default('customer'),
-  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp({ withTimezone: true })
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date())
+  verificationToken: varchar({ length: 255 }),
+  verifiedAt: timestamp({ withTimezone: true }),
+  ...timestamps
 });
 
 type InsertUser = typeof usersTable.$inferInsert;
@@ -51,11 +50,7 @@ const userOAuthAccountsTable = pgTable(
       .references(() => usersTable.id, { onDelete: 'cascade' }),
     provider: oAuthProvidersEnum().notNull(),
     providerAccountId: text().notNull(),
-    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp({ withTimezone: true })
-      .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date())
+    ...timestamps
   },
   table => [
     primaryKey({

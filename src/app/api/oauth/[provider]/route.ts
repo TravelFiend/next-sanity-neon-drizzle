@@ -1,8 +1,8 @@
 import { db } from '@/_drizzle/db';
 import {
   type OAuthProvider,
-  userOAuthAccountsTable,
-  usersTable
+  SelectUser,
+  userOAuthAccountsTable
 } from '@/_drizzle/schemas';
 import { oAuthProvidersZodEnum } from '@/_zodSchemas/userZod';
 import {
@@ -14,6 +14,14 @@ import {
 import { createUserSessionAndRedirect } from '@/_actions/auth/session.server';
 import { eq } from 'drizzle-orm';
 import { NextRequest, NextResponse } from 'next/server';
+import { getDoesUserExist } from '@/_dal/getters/users';
+import {
+  setNewUser,
+  setOAuthDetails,
+  setUserOAuthDetails,
+  updateUsersNames
+} from '@/_dal/setters/users';
+import { usersTable } from '@/_drizzle/schemas';
 
 const GET = async (
   request: NextRequest,
@@ -56,9 +64,12 @@ const GET = async (
       );
     }
 
-    const user = await connectUserToAccount(oAuthUser, provider);
+    const user = await recordUserOAuthAccount(oAuthUser, provider);
     if (!user || !user.id) {
-      console.error('connectUserToAccount failed or returned no user', user.id);
+      console.error(
+        'recordUserOAuthAccount failed or returned no user',
+        `user_ID: ${user?.id}`
+      );
       return NextResponse.redirect(
         new URL(
           `/login?oauthError=${encodeURIComponent('Failed to connect. Please try again')}`,
@@ -106,56 +117,26 @@ const GET = async (
   }
 };
 
-const connectUserToAccount = (
+const recordUserOAuthAccount = async (
   {
     id,
     email,
     username,
     firstName,
     lastName
-  }: {
-    id: string;
-    email: string;
-    username: string;
-    firstName: string | null;
-    lastName: string | null;
-  },
+  }: Pick<SelectUser, 'id' | 'email' | 'username' | 'firstName' | 'lastName'>,
   provider: OAuthProvider
 ) => {
-  return db.transaction(async trx => {
-    let user = await trx.query.usersTable.findFirst({
-      where: eq(usersTable.email, email),
-      columns: { id: true, role: true }
-    });
-
-    if (!user) {
-      const [newUser] = await trx
-        .insert(usersTable)
-        .values({
-          email,
-          username,
-          firstName: firstName ?? null,
-          lastName: lastName ?? null
-        })
-        .returning({
-          id: usersTable.id,
-          role: usersTable.role
-        });
-
-      user = newUser;
-    }
-
-    await trx
-      .insert(userOAuthAccountsTable)
-      .values({
-        provider,
-        providerAccountId: id,
-        userId: user.id
-      })
-      .onConflictDoNothing();
-
-    return user;
-  });
+  return await setUserOAuthDetails(
+    {
+      id,
+      email,
+      username,
+      firstName,
+      lastName
+    },
+    provider
+  );
 };
 
 export { GET };
