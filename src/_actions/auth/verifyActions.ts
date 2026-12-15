@@ -27,7 +27,8 @@ const verifyUserAction = async (
     }
 
     if (userInfo.success && 'id' in userInfo) {
-      await createUserSession(userInfo);
+      // FIXME: createUserSession is failing
+      await createUserSession({ id: userInfo.id, role: userInfo.role });
 
       return {
         success: true,
@@ -43,8 +44,6 @@ const verifyUserAction = async (
       }
     };
   } catch (err) {
-    console.error({ err });
-
     if (err instanceof Error) {
       return {
         success: false,

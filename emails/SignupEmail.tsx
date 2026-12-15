@@ -25,7 +25,7 @@ const SignupEmail = ({
   displayName,
   baseUrl = process.env.NEXT_PUBLIC_RESEND_BASE_URL
 }: SignupEmailProps) => {
-  const verifyUrl = encodeURI(`${baseUrl}/account/verify/${vKey}`);
+  const verifyUrl = encodeURI(`${baseUrl}/api/verify-user/${vKey}`);
 
   return (
     <Html>
