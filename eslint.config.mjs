@@ -20,7 +20,8 @@ const eslintConfig = defineConfig([
     ...tseslint.configs.recommended[0],
     rules: {
       'no-redeclare': 'off',
-      '@typescript-eslint/no-redeclare': ['error']
+      '@typescript-eslint/no-redeclare': ['error'],
+      '@typescript-eslint/no-unused-vars': ['error']
     }
   },
   ...nextVitals,

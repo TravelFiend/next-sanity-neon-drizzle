@@ -1,5 +1,5 @@
 import type { MainNavRes } from '@sanityTypes/derivedTypes';
-import { getCurrentUser } from '@/_actions/auth/session.server';
+import { getCurrentUser } from '@/_dal/session.server';
 import MainHeaderView from './MainHeaderView';
 
 type MainHeaderProps = {

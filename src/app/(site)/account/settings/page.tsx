@@ -1,4 +1,4 @@
-import { getCurrentUser } from '@/_actions/auth/session.server';
+import { getCurrentUser } from '@/_dal/session.server';
 
 export default async function AccountSettingsPage() {
   const user = await getCurrentUser({

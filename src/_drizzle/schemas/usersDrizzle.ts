@@ -7,7 +7,8 @@ import {
   pgEnum,
   uuid,
   text,
-  primaryKey
+  primaryKey,
+  serial
 } from 'drizzle-orm/pg-core';
 import { usersToAddressesTable } from './addressesDrizzle';
 import { timestamps } from './column.helpers';
@@ -24,7 +25,6 @@ const usersTable = pgTable('users', {
   lastName: varchar({ length: 255 }),
   birthday: date(),
   role: rolesEnum().notNull().default('customer'),
-  verificationToken: varchar({ length: 255 }),
   verifiedAt: timestamp({ withTimezone: true }),
   ...timestamps
 });
@@ -73,14 +73,39 @@ const userOAuthAccountRelations = relations(
   })
 );
 
+const verifyTypesEnum = pgEnum('verify_type', [
+  'new_customer',
+  'artist_verify',
+  'musician_verify',
+  'reset_pw',
+  'update_email'
+]);
+type VerifyType = (typeof verifyTypesEnum.enumValues)[number];
+
+const tempKeysTable = pgTable('temp_keys', {
+  id: serial().primaryKey(),
+  userId: uuid()
+    .notNull()
+    .references(() => usersTable.id, { onDelete: 'cascade' }),
+  type: verifyTypesEnum().notNull().default('new_customer'),
+  tokenHash: text().notNull().unique(),
+  expiresAt: timestamp({ withTimezone: true }),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow()
+});
+
+type InsertTempKeys = typeof userOAuthAccountsTable.$inferInsert;
+type SelectTempKeys = typeof userOAuthAccountsTable.$inferSelect;
+
 export {
   // enums
   rolesEnum,
   oAuthProvidersEnum,
+  verifyTypesEnum,
   // tables
   usersTable,
   userOAuthAccountsTable,
   usersToAddressesTable,
+  tempKeysTable,
   // relations
   userRelations,
   userOAuthAccountRelations,
@@ -89,5 +114,8 @@ export {
   type SelectUser,
   type OAuthProvider,
   type InsertUserOAuth,
-  type SelectUserOAuth
+  type SelectUserOAuth,
+  type InsertTempKeys,
+  type SelectTempKeys,
+  type VerifyType
 };

@@ -4,15 +4,13 @@
 import { cookies } from 'next/headers';
 import { redis } from '@/redis/redis';
 import { type UserSession, sessionSchema } from '@/_zodSchemas/oAuthZod';
-import { db } from '@/_drizzle/db';
-import { eq } from 'drizzle-orm';
 import { getSessionUser } from './session.edge';
-import { SelectUser, usersTable } from '@/_drizzle/schemas';
+import { SelectUser } from '@/_drizzle/schemas';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { NextResponse } from 'next/server';
-import getSessionCookieOptions from '../../auth/oAuth/sessionCookieOptions';
-import { getFullUser } from '@/_dal/getters/users';
+import getSessionCookieOptions from '../auth/oAuth/sessionCookieOptions';
+import { getFullUser } from '@/_dal/getters/userGetters';
 
 const COOKIE_SESSION_KEY = 'session-id';
 const SESSION_EXPIRATION = 60 * 60 * 24 * 7;

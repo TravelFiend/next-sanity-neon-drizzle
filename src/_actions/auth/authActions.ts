@@ -1,10 +1,7 @@
 'use server';
 
 import 'server-only';
-import { eq } from 'drizzle-orm';
 import { hash, verify } from 'argon2';
-import { db } from '@/_drizzle/db';
-import { usersTable } from '@/_drizzle/schemas';
 import {
   type UserLogin,
   type UserSignup,
@@ -12,8 +9,8 @@ import {
   signupFormSchema
 } from '@/_zodSchemas/userZod';
 import zodValidate from '@/lib/utils/zodValidate';
-import { removeSessionUser } from '@/_actions/auth/session.edge';
-import { createUserSession } from '@/_actions/auth/session.server';
+import { removeSessionUser } from '@/_dal/session.edge';
+import { createUserSession } from '@/_dal/session.server';
 import { redirect } from 'next/navigation';
 import { getOAuthClient } from '@/auth/oAuth/oAuthBase';
 import type {
@@ -22,8 +19,10 @@ import type {
 } from '@/_drizzle/schemas/usersDrizzle';
 import type { ActionState } from '@/types/actions';
 import { revalidatePath } from 'next/cache';
-import { setNewUser } from '@/_dal/setters/users';
-import { getExistingUser } from '@/_dal/getters/users';
+import { setNewUser } from '@/_dal/setters/userSetters';
+import { getExistingUser } from '@/_dal/getters/userGetters';
+import { sendEmail } from '@/lib/utils/sendEmail';
+import SignupEmail from '../../../emails/SignupEmail';
 
 const signup = async (
   prevState: unknown,
@@ -35,7 +34,6 @@ const signup = async (
   };
 
   const parsed = zodValidate(raw, signupFormSchema);
-
   if (!parsed.success) return parsed;
 
   const { email, password }: UserSignup = parsed.data;
@@ -49,7 +47,22 @@ const signup = async (
   try {
     const user = await setNewUser(newUser);
 
-    await createUserSession(user);
+    await createUserSession({ id: user.id, role: user.role });
+
+    if (user?.verificationKey) {
+      const displayName = user.username ?? user.firstName ?? user.email;
+
+      // TODO: update the recipient to be dynamic based on signup email
+      await sendEmail({
+        subject: 'Welcome to MJM LLC!',
+        recipients: ['mikegrace274@gmail.com'],
+        template: SignupEmail,
+        templateData: {
+          displayName,
+          vKey: user.verificationKey
+        }
+      });
+    }
 
     return {
       success: true,
@@ -84,7 +97,6 @@ const login = async (
   };
 
   const parsed = zodValidate(raw, loginFormSchema);
-
   if (!parsed.success) return parsed;
 
   const { email, password }: UserLogin = parsed.data;
@@ -101,16 +113,21 @@ const login = async (
     };
   }
 
-  try {
-    const isVerified = await verify(existingUser.password!, password);
+  const isVerified = !!existingUser.verifiedAt;
 
-    if (isVerified) {
+  try {
+    const passwordsMatch = await verify(existingUser.password!, password);
+
+    if (passwordsMatch) {
       await createUserSession(existingUser);
 
       return {
         success: true,
         message: 'Login successful',
-        userId: existingUser.id
+        userId: existingUser.id,
+        data: {
+          isVerified
+        }
       };
     } else {
       throw new Error('Incorrect email and/or password');

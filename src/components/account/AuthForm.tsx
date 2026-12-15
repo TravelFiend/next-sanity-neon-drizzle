@@ -21,6 +21,8 @@ const AuthForm = ({ mode }: AuthFormProps) => {
     if (authState?.success) {
       let timeout;
 
+      // TODO: we have `isVerified being returned here.  Let's add  a reminder to unverified users to verify their account
+
       if (mode === 'signup') {
         timeout = setTimeout(() => router.push('/account'), 2000);
       } else {

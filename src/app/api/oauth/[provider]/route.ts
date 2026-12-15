@@ -1,9 +1,4 @@
-import { db } from '@/_drizzle/db';
-import {
-  type OAuthProvider,
-  SelectUser,
-  userOAuthAccountsTable
-} from '@/_drizzle/schemas';
+import { type OAuthProvider, type SelectUser } from '@/_drizzle/schemas';
 import { oAuthProvidersZodEnum } from '@/_zodSchemas/userZod';
 import {
   getOAuthClient,
@@ -11,17 +6,9 @@ import {
   InvalidUserError,
   MissingEmailError
 } from '@/auth/oAuth/oAuthBase';
-import { createUserSessionAndRedirect } from '@/_actions/auth/session.server';
-import { eq } from 'drizzle-orm';
+import { createUserSessionAndRedirect } from '@/_dal/session.server';
 import { NextRequest, NextResponse } from 'next/server';
-import { getDoesUserExist } from '@/_dal/getters/users';
-import {
-  setNewUser,
-  setOAuthDetails,
-  setUserOAuthDetails,
-  updateUsersNames
-} from '@/_dal/setters/users';
-import { usersTable } from '@/_drizzle/schemas';
+import { setUserOAuthDetails } from '@/_dal/setters/userSetters';
 
 const GET = async (
   request: NextRequest,

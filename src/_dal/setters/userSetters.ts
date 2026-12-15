@@ -1,3 +1,4 @@
+import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { db } from '@/_drizzle/db';
 import {
@@ -5,12 +6,14 @@ import {
   type InsertUserOAuth,
   type OAuthProvider,
   type SelectUser,
+  tempKeysTable,
   userOAuthAccountsTable,
   usersTable
 } from '@/_drizzle/schemas';
 import type { DbTransaction } from '@/types/db';
 import { eq } from 'drizzle-orm';
-import { getDoesUserExist } from '../getters/users';
+import { getDoesUserExist } from '../getters/userGetters';
+import { sha256Base64Url } from '@/lib/utils/cryptoFunctions';
 
 const setNewUser = async (
   {
@@ -18,33 +21,58 @@ const setNewUser = async (
     username,
     firstName,
     lastName,
-    password
+    password,
+    role
   }: Pick<
     InsertUser,
-    'email' | 'username' | 'firstName' | 'lastName' | 'password'
+    'email' | 'username' | 'firstName' | 'lastName' | 'password' | 'role'
   >,
   externalTrx?: DbTransaction
-): Promise<Pick<SelectUser, 'id' | 'role'>> => {
-  const connection = externalTrx ?? db;
+): Promise<
+  Pick<SelectUser, 'id' | 'role' | 'email' | 'firstName' | 'username'> & {
+    verificationKey: string;
+  }
+> => {
+  const verificationKey = randomBytes(32).toString('hex');
+  const tokenHash = await sha256Base64Url(verificationKey);
+  const expiresAt =
+    role === 'customer' ? null : new Date(Date.now() + 24 * 60 * 60 * 1000);
 
-  const verificationToken = randomBytes(32).toString('hex');
+  const addUserAndTempKey = async (trx: DbTransaction) => {
+    const [user] = await trx
+      .insert(usersTable)
+      .values({
+        email,
+        username,
+        firstName,
+        lastName,
+        password,
+        role
+      })
+      .returning({
+        id: usersTable.id,
+        role: usersTable.role,
+        email: usersTable.email,
+        firstName: usersTable.firstName,
+        username: usersTable.username
+      });
 
-  const [user] = await connection
-    .insert(usersTable)
-    .values({
-      email,
-      username,
-      firstName,
-      lastName,
-      password,
-      verificationToken
-    })
-    .returning({
-      id: usersTable.id,
-      role: usersTable.role
+    await trx.insert(tempKeysTable).values({
+      userId: user.id,
+      type: 'new_customer',
+      tokenHash,
+      expiresAt
     });
 
-  return user;
+    return {
+      ...user,
+      verificationKey
+    };
+  };
+
+  return externalTrx
+    ? addUserAndTempKey(externalTrx)
+    : db.transaction(async trx => addUserAndTempKey(trx));
 };
 
 const updateUsersNames = async (

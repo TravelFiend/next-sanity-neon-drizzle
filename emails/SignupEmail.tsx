@@ -15,17 +15,17 @@ import {
 } from '@react-email/components';
 
 type SignupEmailProps = {
-  username: string;
-  verificationKey: string;
+  vKey: string;
+  displayName: string;
   baseUrl?: string;
 };
 
 const SignupEmail = ({
-  username,
-  verificationKey,
+  vKey,
+  displayName,
   baseUrl = process.env.NEXT_PUBLIC_RESEND_BASE_URL
 }: SignupEmailProps) => {
-  const verifyUrl = encodeURI(`${baseUrl}/verify-email/${verificationKey}`);
+  const verifyUrl = encodeURI(`${baseUrl}/account/verify/${vKey}`);
 
   return (
     <Html>
@@ -73,11 +73,11 @@ const SignupEmail = ({
             </Section> */}
 
             <Heading className="mx-0 my-8 p-0 text-center text-4xl font-normal text-secondary">
-              Welcome to <strong>Neon Drizzle</strong>, {username}!
+              Welcome to <strong>Neon Drizzle</strong>, {displayName}!
             </Heading>
 
             <Section className="max-w-[520px]">
-              <Text className="text-start text-lg">Hello {username},</Text>
+              <Text className="text-start text-lg">Hello {displayName},</Text>
               <Text className="text-start text-lg leading-relaxed">
                 Ready to rip?
               </Text>

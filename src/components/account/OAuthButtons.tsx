@@ -8,28 +8,28 @@ const OAuthButtons = () => {
     <>
       <Button
         ariaLabel="Sign up with your Discord account"
-        onClick={async () => oAuthLogin('discord')}
+        onClick={async () => await oAuthLogin('discord')}
         className="w-full"
       >
         Discord
       </Button>
       <Button
         ariaLabel="Sign up with your Google account"
-        onClick={async () => oAuthLogin('github')}
+        onClick={async () => await oAuthLogin('github')}
         className="w-full"
       >
         Github
       </Button>
       <Button
         ariaLabel="Sign up with your Google account"
-        onClick={async () => oAuthLogin('google')}
+        onClick={async () => await oAuthLogin('google')}
         className="w-full"
       >
         Google
       </Button>
       <Button
         ariaLabel="Sign up with your Facebook account"
-        onClick={async () => oAuthLogin('facebook')}
+        onClick={async () => await oAuthLogin('facebook')}
         className="w-full"
       >
         Facebook

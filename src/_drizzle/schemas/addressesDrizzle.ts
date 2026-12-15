@@ -3,7 +3,6 @@ import {
   pgTable,
   serial,
   varchar,
-  timestamp,
   uuid,
   primaryKey,
   integer,
