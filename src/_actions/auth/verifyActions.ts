@@ -1,10 +1,9 @@
 'use server';
 
 import 'server-only';
-import { createUserSession } from '../../_dal/session.server';
 import type { UserSession } from '@/_zodSchemas/oAuthZod';
 import { sendEmail } from '@/lib/utils/sendEmail';
-import { ActionState, DirectAction } from '@/types/actions';
+import { ActionState } from '@/types/actions';
 import SignupEmail from '../../../emails/SignupEmail';
 import { getEmailDataFromEmailAddress } from '@/_dal/getters/emailDataGetter';
 import { VerifyType } from '@/_drizzle/schemas';
@@ -27,9 +26,6 @@ const verifyUserAction = async (
     }
 
     if (userInfo.success && 'id' in userInfo) {
-      // FIXME: createUserSession is failing
-      await createUserSession({ id: userInfo.id, role: userInfo.role });
-
       return {
         success: true,
         message: 'Verified - Logging you in...',
@@ -53,19 +49,6 @@ const verifyUserAction = async (
       };
     }
     throw err;
-  }
-};
-
-const loginVerifiedUser = async (user: UserSession): Promise<DirectAction> => {
-  try {
-    await createUserSession(user);
-    return {
-      success: true
-    };
-  } catch (err) {
-    throw new Error('Error logging you in', {
-      cause: err
-    });
   }
 };
 
@@ -139,9 +122,4 @@ const resendVerificationByVKey = async (vKey: string, type: VerifyType) => {
   }
 };
 
-export {
-  verifyUserAction,
-  loginVerifiedUser,
-  resendVerificationEmail,
-  resendVerificationByVKey
-};
+export { verifyUserAction, resendVerificationEmail, resendVerificationByVKey };

@@ -1,6 +1,7 @@
 import { getCurrentUser } from '@/_dal/session.server';
 import Link from 'next/link';
 
+// TODO: delete this page when we have the route pointing to just `/account`
 export default async function VerifyAccountPage() {
   await getCurrentUser({
     withFullUser: false,

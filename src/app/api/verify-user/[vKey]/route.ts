@@ -19,7 +19,8 @@ export async function GET(
 
     if (result.success && result.data?.id && result.data?.role) {
       await createUserSession({ id: result.data.id, role: result.data.role });
-
+      // TODO: also add a "forgot password" option at login
+      // TODO: make this go instead to just `/account` with search params to let us know user has just been verified, to allow us to show a `successfully verified` message on the account page, but only for when they first verify
       const url = new URL('/account/verified', request.url);
       return NextResponse.redirect(url);
     } else {

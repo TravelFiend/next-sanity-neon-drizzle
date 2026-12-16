@@ -48,7 +48,10 @@ export const createUserSessionAndRedirect = async (
 };
 
 export type FullUser = Exclude<
-  Pick<SelectUser, 'id' | 'role' | 'email' | 'firstName' | 'lastName'>,
+  Pick<
+    SelectUser,
+    'id' | 'role' | 'email' | 'firstName' | 'lastName' | 'verifiedAt'
+  >,
   undefined | null
 >;
 

@@ -34,7 +34,8 @@ const getFullUser = (id: string, externalTrx?: DbTransaction) => {
       email: usersTable.email,
       firstName: usersTable.firstName,
       lastName: usersTable.lastName,
-      username: usersTable.username
+      username: usersTable.username,
+      verifiedAt: usersTable.verifiedAt
     },
     externalTrx
   });
