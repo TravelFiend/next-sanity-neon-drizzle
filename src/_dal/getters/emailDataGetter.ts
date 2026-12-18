@@ -12,7 +12,7 @@ const getEmailDataFromEmailAddress = async (
   type: VerifyType
 ) => {
   return await db.transaction(async (trx: DbTransaction) => {
-    const user = await getFullUser(email, trx);
+    const user = await getFullUser('email', email, trx);
 
     if (!user) return undefined;
 

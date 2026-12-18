@@ -1,4 +1,3 @@
-import ContentWrapper from '@/components/common/ContentWrapper';
 import AuthForm from '@/components/account/AuthForm';
 import { getCurrentUser } from '@/_dal/session.server';
 import { redirect } from 'next/navigation';
@@ -18,25 +17,23 @@ export default async function LogInPage({
   const { oauthError } = await searchParams;
 
   return (
-    <ContentWrapper>
-      <section className="mt-16 flex w-full flex-col justify-between sm:mt-32 sm:w-11/12 sm:flex-row xl:w-2/3">
-        <div className="mx-4 flex flex-col items-center justify-around">
-          <h2 className="text-3xl">Account Login</h2>
+    <>
+      <div className="mx-4 flex flex-col items-center justify-around">
+        <h2 className="text-3xl">Account Login</h2>
 
-          <p className="max-w-96 text-center">
-            Log in using your email/password, or if you prefer, log in with one
-            of the following providers:
-          </p>
+        <p className="max-w-96 text-center">
+          Log in using your email/password, or if you prefer, log in with one of
+          the following providers:
+        </p>
 
-          <OAuthButtons />
+        <OAuthButtons />
 
-          {oauthError ? <p>{oauthError}</p> : null}
-        </div>
+        {oauthError ? <p>{oauthError}</p> : null}
+      </div>
 
-        <div className="w-0.5 border border-slate-400" />
+      <div className="w-0.5 border border-slate-400" />
 
-        <AuthForm mode="login" />
-      </section>
-    </ContentWrapper>
+      <AuthForm mode="login" />
+    </>
   );
 }

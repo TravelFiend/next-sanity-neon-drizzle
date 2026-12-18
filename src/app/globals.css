@@ -71,7 +71,7 @@
   .font-outline-secondary-sm {
     -webkit-text-stroke: 0.0625rem var(--color-secondary);
   }
-  .text-outline-secondary-md {
+  .font-outline-secondary-md {
     -webkit-text-stroke: 0.125rem var(--color-secondary);
   }
   .font-outline-secondary-lg {

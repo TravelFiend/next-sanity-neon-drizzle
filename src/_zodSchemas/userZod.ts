@@ -35,21 +35,36 @@ const loginFormSchema = authBaseSchema.extend({
   password: z.string().min(1, { error: 'Please enter a password' })
 });
 
+const sendPwResetFormSchema = authBaseSchema.pick({
+  email: true
+});
+
+const resetPwFormSchema = loginFormSchema.pick({ password: true }).extend({
+  confirmedNewPw: z
+    .string()
+    .min(1, { error: 'Please confirm your new password' }),
+  vKey: z.string().min(1, { error: 'Verification key missing' })
+});
+
 type UserSignup = z.infer<typeof signupFormSchema>;
 type UserLogin = z.infer<typeof loginFormSchema> & { isVerified?: boolean };
 // TODO: make a new type that only grabs necessary data from user
 type UserSelect = z.infer<typeof userSelectSchema>;
 type UserBasic = Pick<UserSelect, 'id' | 'role'>;
+type ResetPw = z.infer<typeof resetPwFormSchema>;
 
 export {
   rolesZodEnum,
   oAuthProvidersZodEnum,
   signupFormSchema,
   loginFormSchema,
+  sendPwResetFormSchema,
+  resetPwFormSchema,
   userInsertSchema,
   userSelectSchema,
   type UserSignup,
   type UserLogin,
   type UserSelect,
-  type UserBasic
+  type UserBasic,
+  type ResetPw
 };

@@ -36,6 +36,8 @@
     "global.d.ts",
     "next-env.d.ts",
     ".next/types/**/*.ts",
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx",
     "**/*.ts",
     "**/*.tsx",
     "src",

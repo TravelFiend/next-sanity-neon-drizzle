@@ -76,7 +76,7 @@ const SignupEmail = ({
               Welcome to <strong>Neon Drizzle</strong>, {displayName}!
             </Heading>
 
-            <Section className="max-w-[520px]">
+            <Section className="max-w-lg">
               <Text className="text-start text-lg">Hello {displayName},</Text>
               <Text className="text-start text-lg leading-relaxed">
                 Ready to rip?
