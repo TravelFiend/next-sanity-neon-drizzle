@@ -3,29 +3,33 @@
 import 'server-only';
 import { hash, verify } from 'argon2';
 import {
+  type ResetPw,
   type UserLogin,
   type UserSignup,
   loginFormSchema,
   signupFormSchema,
-  sendPwResetFormSchema
+  sendPwResetFormSchema,
+  resetPwFormSchema
 } from '@/_zodSchemas/userZod';
 import zodValidate from '@/lib/utils/zodValidate';
 import { removeSessionUser } from '@/_dal/session.edge';
 import { createUserSession } from '@/_dal/session.server';
 import { redirect } from 'next/navigation';
 import { getOAuthClient } from '@/auth/oAuth/oAuthBase';
-import type {
-  InsertUser,
-  OAuthProvider
-} from '@/_drizzle/schemas/usersDrizzle';
 import type { ActionState } from '@/types/actions';
 import { revalidatePath } from 'next/cache';
-import { setNewUser } from '@/_dal/setters/userSetters';
+import { resetUserPassword, setNewUser } from '@/_dal/setters/userSetters';
 import { getExistingUser } from '@/_dal/getters/userGetters';
 import { sendEmail } from '@/lib/utils/sendEmail';
 import SignupEmail from '../../../emails/SignupEmail';
 import { getEmailDataFromEmailAddress } from '@/_dal/getters/emailDataGetter';
 import PasswordResetEmail from '../../../emails/PasswordResetEmail';
+import { sha256Base64Url } from '@/lib/utils/cryptoFunctions';
+import type { UserSession } from '@/_zodSchemas/oAuthZod';
+import type {
+  InsertUser,
+  OAuthProvider
+} from '@/_drizzle/schemas/usersDrizzle';
 
 const signup = async (
   prevState: unknown,
@@ -194,9 +198,67 @@ const sendPwReset = async (
       return {
         success: false,
         errors: {
-          login: [err.message]
+          message: ['Something went wrong with your request. Please try again']
         },
         data: raw
+      };
+    }
+
+    throw err;
+  }
+};
+
+const resetPw = async (
+  prevState: unknown,
+  formData: FormData
+): Promise<ActionState<ResetPw>> => {
+  const raw = {
+    vKey: formData.get('vKey')?.toString(),
+    password: formData.get('password')?.toString(),
+    confirmedNewPw: formData.get('confirmedNewPw')?.toString()
+  };
+
+  const parsed = zodValidate(raw, resetPwFormSchema);
+  if (!parsed.success) return parsed;
+  const { vKey, password, confirmedNewPw } = parsed.data;
+
+  if (password !== confirmedNewPw) {
+    return {
+      success: false,
+      errors: {
+        message: ['Passwords do not match, please try again']
+      }
+    };
+  }
+
+  const hashedVKey = await sha256Base64Url(vKey);
+
+  try {
+    const loginInfo = await resetUserPassword(hashedVKey, password);
+
+    if (loginInfo.success) {
+      await createUserSession(loginInfo.data as UserSession);
+
+      return {
+        success: true,
+        message: 'Password successfully updated!'
+      };
+    } else {
+      return {
+        success: false,
+        errors: {
+          message: loginInfo.errors.message
+        }
+      };
+    }
+  } catch (err) {
+    if (err instanceof Error) {
+      return {
+        success: false,
+        errors: {
+          login: ['Something went wrong, please try again']
+        },
+        data: parsed.data
       };
     }
 
@@ -223,7 +285,7 @@ type AuthActionState =
   | ActionState<UserLogin>
   | ActionState<Partial<UserSignup>>;
 
-export type AuthMode = 'signup' | 'login' | 'sendPwReset';
+export type AuthMode = 'signup' | 'login' | 'sendPwReset' | 'resetPw';
 
 const authAction = async (
   prevState: unknown,
@@ -238,6 +300,8 @@ const authAction = async (
       return await login(prevState, formData);
     case 'sendPwReset':
       return await sendPwReset(prevState, formData);
+    case 'resetPw':
+      return await resetPw(prevState, formData);
     default:
       return {
         success: false,

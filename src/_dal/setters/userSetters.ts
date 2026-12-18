@@ -14,6 +14,9 @@ import type { DbTransaction } from '@/types/db';
 import { eq } from 'drizzle-orm';
 import { getDoesUserExist } from '../getters/userGetters';
 import { sha256Base64Url } from '@/lib/utils/cryptoFunctions';
+import { hash } from 'argon2';
+import type { ActionState } from '@/types/actions';
+import type { UserSession } from '@/_zodSchemas/oAuthZod';
 
 const setNewUser = async (
   {
@@ -96,6 +99,57 @@ const updateUsersNames = async (
     .where(eq(usersTable.email, email));
 };
 
+const resetUserPassword = async (
+  hashedVKey: string,
+  password: string
+): Promise<ActionState<UserSession>> => {
+  const hashedPw = await hash(password);
+
+  return await db.transaction(async (trx: DbTransaction) => {
+    const [keyData] = await trx
+      .select({
+        userId: tempKeysTable.userId,
+        tokenHash: tempKeysTable.tokenHash
+      })
+      .from(tempKeysTable)
+      .where(eq(tempKeysTable.tokenHash, hashedVKey));
+
+    if (!keyData) {
+      return {
+        success: false,
+        errors: {
+          message: ['Verification token is invalid or has expired']
+        }
+      };
+    }
+
+    const [userData] = await trx
+      .update(usersTable)
+      .set({
+        password: hashedPw
+      })
+      .where(eq(usersTable.id, keyData.userId))
+      .returning({
+        id: usersTable.id,
+        role: usersTable.role
+      });
+
+    if (!userData) {
+      return {
+        success: false,
+        errors: {
+          message: ['User not found in database']
+        }
+      };
+    }
+
+    return {
+      success: true,
+      data: userData
+    };
+  });
+};
+
 const setOAuthDetails = async (
   {
     provider,
@@ -175,4 +229,10 @@ const setUserOAuthDetails = async (
   });
 };
 
-export { setNewUser, updateUsersNames, setOAuthDetails, setUserOAuthDetails };
+export {
+  setNewUser,
+  updateUsersNames,
+  resetUserPassword,
+  setOAuthDetails,
+  setUserOAuthDetails
+};
