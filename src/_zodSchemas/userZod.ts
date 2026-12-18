@@ -22,6 +22,7 @@ const userInsertSchema = createInsertSchema(usersTable, {
   lastName: schema => schema.min(1, { error: 'Last name is required' }),
   role: rolesZodEnum
 });
+const userSelectSchema = createSelectSchema(usersTable);
 
 const authBaseSchema = userInsertSchema.pick({
   email: true,
@@ -34,10 +35,8 @@ const loginFormSchema = authBaseSchema.extend({
   password: z.string().min(1, { error: 'Please enter a password' })
 });
 
-const userSelectSchema = createSelectSchema(usersTable);
-
 type UserSignup = z.infer<typeof signupFormSchema>;
-type UserLogin = z.infer<typeof loginFormSchema>;
+type UserLogin = z.infer<typeof loginFormSchema> & { isVerified?: boolean };
 // TODO: make a new type that only grabs necessary data from user
 type UserSelect = z.infer<typeof userSelectSchema>;
 type UserBasic = Pick<UserSelect, 'id' | 'role'>;

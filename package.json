@@ -21,7 +21,7 @@
     "ts:gen": "bunx sanity typegen generate",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "db:drop": "drizzle-kit drop --config=src/_drizzle/drizzle.config.ts",
+    "db:drop": "bun run src/_drizzle/DROP_ALL.ts",
     "db:push": "bunx drizzle-kit push --config=src/_drizzle/drizzle.config.ts",
     "db:gen": "bunx drizzle-kit generate --config=src/_drizzle/drizzle.config.ts",
     "db:migrate": "cross-env DB_MIGRATING=true bun run src/_drizzle/migrate.ts",

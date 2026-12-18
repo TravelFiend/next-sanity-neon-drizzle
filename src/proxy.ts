@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { getSessionUserById } from './_actions/auth/session.edge';
+import { getSessionUserById } from './_dal/session.edge';
 import { redis } from './redis/redis';
 
 const COOKIE_SESSION_KEY = 'session-id';

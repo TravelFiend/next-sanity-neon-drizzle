@@ -4,14 +4,13 @@
 import { cookies } from 'next/headers';
 import { redis } from '@/redis/redis';
 import { type UserSession, sessionSchema } from '@/_zodSchemas/oAuthZod';
-import { db } from '@/_drizzle/db';
-import { eq } from 'drizzle-orm';
 import { getSessionUser } from './session.edge';
-import { usersTable } from '@/_drizzle/schemas';
+import { SelectUser } from '@/_drizzle/schemas';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { NextResponse } from 'next/server';
-import getSessionCookieOptions from '../../auth/oAuth/sessionCookieOptions';
+import getSessionCookieOptions from '../auth/oAuth/sessionCookieOptions';
+import { getFullUser } from '@/_dal/getters/userGetters';
 
 const COOKIE_SESSION_KEY = 'session-id';
 const SESSION_EXPIRATION = 60 * 60 * 24 * 7;
@@ -48,28 +47,15 @@ export const createUserSessionAndRedirect = async (
   return response;
 };
 
-const getUserFromDb = (id: string) => {
-  return db.query.usersTable.findFirst({
-    columns: {
-      id: true,
-      role: true,
-      email: true,
-      firstName: true,
-      lastName: true
-    },
-    where: eq(usersTable.id, id)
-  });
-};
-
 export type FullUser = Exclude<
-  Awaited<ReturnType<typeof getUserFromDb>>,
+  Pick<
+    SelectUser,
+    'id' | 'role' | 'email' | 'firstName' | 'lastName' | 'verifiedAt'
+  >,
   undefined | null
 >;
 
-export type User = Exclude<
-  Awaited<ReturnType<typeof getSessionUser>>,
-  undefined | null
->;
+export type User = Exclude<Pick<SelectUser, 'id' | 'role'>, undefined | null>;
 
 function _getCurrentUser(options: {
   withFullUser: true;
@@ -99,7 +85,7 @@ async function _getCurrentUser({
   }
 
   if (withFullUser) {
-    const fullUser = await getUserFromDb(user.id);
+    const fullUser = await getFullUser(user.id);
     if (!fullUser) throw new Error('User not found in database');
     return fullUser;
   }

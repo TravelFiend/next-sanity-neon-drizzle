@@ -1,4 +1,4 @@
-import { getCurrentUser } from '@/_actions/auth/session.server';
+import { getCurrentUser } from '@/_dal/session.server';
 import cleanSVG from '@/lib/utils/sanitizeSVG';
 import Link from 'next/link';
 import Nav from './Nav';

@@ -6,6 +6,7 @@ import { useActionState, useEffect, useState } from 'react';
 import SubmitButton from '../form/SubmitButton';
 import InputWLabel from '../form/InputWLabel';
 import TurnstileModal from '../form/TurnstileModal';
+import Link from 'next/link';
 
 type AuthFormProps = {
   mode: AuthMode;
@@ -20,6 +21,8 @@ const AuthForm = ({ mode }: AuthFormProps) => {
   useEffect(() => {
     if (authState?.success) {
       let timeout;
+
+      // TODO: we have `isVerified being returned here.  Let's add  a reminder to unverified users to verify their account
 
       if (mode === 'signup') {
         timeout = setTimeout(() => router.push('/account'), 2000);
@@ -69,6 +72,7 @@ const AuthForm = ({ mode }: AuthFormProps) => {
           }
         />
 
+        {/* TODO: use the new `FormErrors` component instead of hardcoding the ULs */}
         <ul className="h-5">
           {!authState?.success &&
             authState?.errors?.password?.map((err: string, idx: number) => (
@@ -112,6 +116,15 @@ const AuthForm = ({ mode }: AuthFormProps) => {
             ? 'Already have an account? Click here to log in.'
             : "Don't have an account? Click here to sign up"}
         </button>
+
+        {mode === 'login' && (
+          <Link
+            href="/forgot-password"
+            className="cursor-pointer text-center text-primary-light underline"
+          >
+            Forgot your password?
+          </Link>
+        )}
       </form>
 
       <TurnstileModal setVerified={setIsTurnstileVerified} />

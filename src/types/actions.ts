@@ -1,4 +1,4 @@
-export type ActionState<T> =
+type ActionState<T> =
   | {
       success: false;
       errors: Record<string, string[]>;
@@ -7,8 +7,15 @@ export type ActionState<T> =
     }
   | {
       success: true;
-      data?: T;
+      data?: Partial<T>;
       message?: string;
       userId?: string;
       fromAPI?: boolean;
     };
+
+type DirectAction = {
+  success: boolean;
+  message?: string;
+};
+
+export { type ActionState, type DirectAction };
