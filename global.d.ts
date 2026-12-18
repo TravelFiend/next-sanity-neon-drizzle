@@ -9,8 +9,10 @@ declare module 'bun:test' {
 
 declare global {
   namespace Expect {
-    interface Matchers<R = unknown, T = unknown>
-      extends TestingLibraryMatchers<R, T> {
+    interface Matchers<R = unknown, T = unknown> extends TestingLibraryMatchers<
+      R,
+      T
+    > {
       toHaveNoViolations(): R;
     }
   }

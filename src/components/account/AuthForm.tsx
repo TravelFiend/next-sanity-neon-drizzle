@@ -43,6 +43,10 @@ const AuthForm = ({ mode }: AuthFormProps) => {
       <form className="mx-6 flex min-w-85 flex-col gap-4" action={authActionFn}>
         <input type="hidden" name="mode" value={mode} />
 
+        {mode === 'sendPwReset' && (
+          <h2>Enter your email to receive a password reset email</h2>
+        )}
+
         <InputWLabel
           forIdName="email"
           labelText="Email"
@@ -59,18 +63,19 @@ const AuthForm = ({ mode }: AuthFormProps) => {
               </li>
             ))}
         </ul>
-
-        <InputWLabel
-          forIdName="password"
-          labelText="Password"
-          inputType="password"
-          placeholder="youremail@example.com"
-          defaultValue={
-            mode === 'signup'
-              ? (authState?.data?.password ?? undefined)
-              : undefined
-          }
-        />
+        {/* TODO: make this form work for sendPwReset, and remove the `ResetPasswordForm`. */}
+        {mode !== 'sendPwReset' && (
+          <InputWLabel
+            forIdName="password"
+            labelText="Password"
+            inputType="password"
+            defaultValue={
+              mode === 'signup'
+                ? (authState?.data?.password ?? undefined)
+                : undefined
+            }
+          />
+        )}
 
         {/* TODO: use the new `FormErrors` component instead of hardcoding the ULs */}
         <ul className="h-5">
@@ -103,19 +108,29 @@ const AuthForm = ({ mode }: AuthFormProps) => {
         </ul>
 
         <SubmitButton
+          buttonText={
+            mode === 'sendPwReset'
+              ? {
+                  normal: 'Send Password Reset Email',
+                  pending: 'Sending email...'
+                }
+              : undefined
+          }
           isPending={isPending}
           disabled={!isTurnstileVerified || isPending}
         />
 
-        <button
-          type="button"
-          className="cursor-pointer text-primary-light underline"
-          onClick={handleSwitch}
-        >
-          {mode === 'signup'
-            ? 'Already have an account? Click here to log in.'
-            : "Don't have an account? Click here to sign up"}
-        </button>
+        {mode !== 'sendPwReset' && (
+          <button
+            type="button"
+            className="cursor-pointer text-primary-light underline"
+            onClick={handleSwitch}
+          >
+            {mode === 'signup'
+              ? 'Already have an account? Click here to log in.'
+              : "Don't have an account? Click here to sign up"}
+          </button>
+        )}
 
         {mode === 'login' && (
           <Link

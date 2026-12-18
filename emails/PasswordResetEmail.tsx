@@ -14,17 +14,15 @@ import {
 } from '@react-email/components';
 
 export type PasswordResetEmailProps = {
-  verificationKey: string;
+  vKey: string;
   baseUrl?: string;
 };
 
 const PasswordResetEmail = ({
-  verificationKey,
+  vKey,
   baseUrl = process.env.NEXT_PUBLIC_RESEND_BASE_URL
 }: PasswordResetEmailProps) => {
-  const verifyUrl = encodeURI(
-    `${baseUrl}/reset-pw/${verificationKey}?verifyType=pw_reset`
-  );
+  const verifyUrl = encodeURI(`${baseUrl}/reset-pw/${vKey}`);
 
   return (
     <Html>
@@ -40,7 +38,7 @@ const PasswordResetEmail = ({
           fontStyle="normal"
         />
       </Head>
-      <Preview>StyleMonitor - Password Reset</Preview>
+      <Preview>MJM LLC - Password Reset</Preview>
 
       <Tailwind
         config={{
@@ -62,10 +60,10 @@ const PasswordResetEmail = ({
             {/* TODO: host our images somewhere so we can use them in emails */}
             {/* <Section>
               <Img
-                src="/images/SMlogo.png"
+                src="/images/MJMLogo.png"
                 width="60"
                 height="60"
-                alt="StyleMonitor Logo"
+                alt="MJM LLC Logo"
                 className="mx-auto my-0"
               />
             </Section> */}
@@ -76,7 +74,7 @@ const PasswordResetEmail = ({
               It happens to the best of us.
             </Heading>
 
-            <Section className="max-w-[520px]">
+            <Section className="max-w-lg">
               <Text className="text-lg">
                 To reset your password, please click the button below. The link
                 will expire in 24 hours.
@@ -91,12 +89,6 @@ const PasswordResetEmail = ({
                   Reset password
                 </Button>
               </Section>
-
-              <Text className="text-start text-lg">
-                Please feel free to reach out to{' '}
-                <strong>TODO: get company email set up</strong> with any
-                questions, or should you require further assistance.
-              </Text>
             </Section>
           </Container>
         </Body>

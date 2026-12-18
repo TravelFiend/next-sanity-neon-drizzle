@@ -26,8 +26,12 @@ const getExistingUser = (email: string, externalTrx?: DbTransaction) => {
   });
 };
 
-const getFullUser = (id: string, externalTrx?: DbTransaction) => {
-  return getByColumn(usersTable, id, 'id', {
+const getFullUser = (
+  field: 'id' | 'email',
+  value: string,
+  externalTrx?: DbTransaction
+) => {
+  return getByColumn(usersTable, value, field, {
     columns: {
       id: usersTable.id,
       role: usersTable.role,

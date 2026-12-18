@@ -4,6 +4,9 @@ import type { Preview } from '@storybook/nextjs-vite';
 
 const preview: Preview = {
   parameters: {
+    nextjs: {
+      appDirectory: true
+    },
     viewport: {
       options: INITIAL_VIEWPORTS
     },

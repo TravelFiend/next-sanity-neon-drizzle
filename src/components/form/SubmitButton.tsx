@@ -1,16 +1,24 @@
 import conditionalClasses from '@/lib/utils/conditionalClasses';
 
 type SubmitButtonProps = {
+  buttonText?: {
+    normal: string;
+    pending: string;
+  };
   isPending: boolean;
   className?: string;
   disabled?: boolean;
 };
 
 const SubmitButton = ({
+  buttonText,
   isPending,
   className,
   disabled = false
 }: SubmitButtonProps) => {
+  const normalText = buttonText ? buttonText.normal : 'Submit';
+  const pendingText = buttonText ? buttonText.pending : 'Submitting...';
+
   return (
     <button
       type="submit"
@@ -21,7 +29,7 @@ const SubmitButton = ({
         className
       )}
     >
-      {isPending ? 'Submitting...' : 'Submit'}
+      {isPending ? pendingText : normalText}
     </button>
   );
 };

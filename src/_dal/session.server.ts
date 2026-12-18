@@ -85,7 +85,7 @@ async function _getCurrentUser({
   }
 
   if (withFullUser) {
-    const fullUser = await getFullUser(user.id);
+    const fullUser = await getFullUser('id', user.id);
     if (!fullUser) throw new Error('User not found in database');
     return fullUser;
   }

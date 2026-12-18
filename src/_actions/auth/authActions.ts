@@ -6,7 +6,8 @@ import {
   type UserLogin,
   type UserSignup,
   loginFormSchema,
-  signupFormSchema
+  signupFormSchema,
+  sendPwResetFormSchema
 } from '@/_zodSchemas/userZod';
 import zodValidate from '@/lib/utils/zodValidate';
 import { removeSessionUser } from '@/_dal/session.edge';
@@ -23,6 +24,8 @@ import { setNewUser } from '@/_dal/setters/userSetters';
 import { getExistingUser } from '@/_dal/getters/userGetters';
 import { sendEmail } from '@/lib/utils/sendEmail';
 import SignupEmail from '../../../emails/SignupEmail';
+import { getEmailDataFromEmailAddress } from '@/_dal/getters/emailDataGetter';
+import PasswordResetEmail from '../../../emails/PasswordResetEmail';
 
 const signup = async (
   prevState: unknown,
@@ -147,6 +150,60 @@ const login = async (
   }
 };
 
+const sendPwReset = async (
+  prevState: unknown,
+  formData: FormData
+): Promise<ActionState<Partial<UserSignup>>> => {
+  const raw = {
+    email: formData.get('email')?.toString()
+  };
+
+  const parsed = zodValidate(raw, sendPwResetFormSchema);
+  if (!parsed.success) return parsed;
+
+  const { email }: Pick<UserLogin, 'email'> = parsed.data;
+
+  try {
+    const requiredData = await getEmailDataFromEmailAddress(email, 'reset_pw');
+
+    if (!requiredData) {
+      return {
+        success: false,
+        errors: {
+          noUserFound: ['No user found with the entered email address.']
+        }
+      };
+    }
+
+    await sendEmail({
+      subject: 'MJM LLC - Reset Password',
+      recipients: [email],
+      template: PasswordResetEmail,
+      templateData: {
+        vKey: requiredData.newVKey!
+      }
+    });
+
+    return {
+      success: true,
+      message: 'Password reset email sent',
+      userId: requiredData.id
+    };
+  } catch (err) {
+    if (err instanceof Error) {
+      return {
+        success: false,
+        errors: {
+          login: [err.message]
+        },
+        data: raw
+      };
+    }
+
+    throw err;
+  }
+};
+
 const logout = async () => {
   await removeSessionUser();
   revalidatePath('/', 'layout');
@@ -161,9 +218,12 @@ const oAuthLogin = async (provider: OAuthProvider) => {
 };
 
 // Unified auth action
-type AuthActionState = ActionState<UserSignup> | ActionState<UserLogin>;
+type AuthActionState =
+  | ActionState<UserSignup>
+  | ActionState<UserLogin>
+  | ActionState<Partial<UserSignup>>;
 
-export type AuthMode = 'signup' | 'login';
+export type AuthMode = 'signup' | 'login' | 'sendPwReset';
 
 const authAction = async (
   prevState: unknown,
@@ -176,6 +236,8 @@ const authAction = async (
       return await signup(prevState, formData);
     case 'login':
       return await login(prevState, formData);
+    case 'sendPwReset':
+      return await sendPwReset(prevState, formData);
     default:
       return {
         success: false,
