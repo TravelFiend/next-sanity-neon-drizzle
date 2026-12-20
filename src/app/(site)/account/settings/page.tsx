@@ -12,7 +12,10 @@ export default async function AccountSettingsPage() {
       {/* TODO: implement the remaining account settings things */}
       <p>ACCOUNT SETTINGS (update info, change password, etc)</p>
       <p>{`${user.id} - ${user.role}`}</p>
-      <AuthForm mode="resetPw" />
+
+      <div className="w-1/2">
+        <AuthForm mode="resetPw" />
+      </div>
     </>
   );
 }
