@@ -7,14 +7,14 @@ import { ActionState } from '@/types/actions';
 import SignupEmail from '../../../emails/SignupEmail';
 import { getEmailDataFromEmailAddress } from '@/_dal/getters/emailDataGetter';
 import { VerifyType } from '@/_drizzle/schemas';
-import { setVerified } from '@/_dal/setters/verifySetters';
-import { getUserByTempKey } from '@/_dal/getters/verifyGetters';
+import { verifyVKeyUser } from '@/_dal/setters/verifySetters';
+import { getUserByVKey } from '@/_dal/getters/verifyGetters';
 
 const verifyUserAction = async (
   vKey: string
 ): Promise<ActionState<UserSession>> => {
   try {
-    const userInfo = await setVerified(vKey, 'new_customer');
+    const userInfo = await verifyVKeyUser(vKey, 'new_customer');
 
     if (!userInfo) {
       return {
@@ -97,7 +97,7 @@ const resendVerificationEmail = async (email: string, type: VerifyType) => {
 
 const resendVerificationByVKey = async (vKey: string, type: VerifyType) => {
   try {
-    const userRecord = await getUserByTempKey(vKey, type);
+    const userRecord = await getUserByVKey(vKey, type);
 
     if (!userRecord?.email) {
       return {

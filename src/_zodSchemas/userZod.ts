@@ -43,7 +43,7 @@ const resetPwFormSchema = loginFormSchema.pick({ password: true }).extend({
   confirmedNewPw: z
     .string()
     .min(1, { error: 'Please confirm your new password' }),
-  vKey: z.string().min(1, { error: 'Verification key missing' })
+  vKey: z.string().optional()
 });
 
 type UserSignup = z.infer<typeof signupFormSchema>;

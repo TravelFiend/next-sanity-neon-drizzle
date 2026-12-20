@@ -26,7 +26,7 @@ export const Signup: Story = {
 
 export const SendPasswordResetEmail: Story = {
   args: {
-    mode: 'sendPwReset'
+    mode: 'sendPwResetEmail'
   }
 };
 

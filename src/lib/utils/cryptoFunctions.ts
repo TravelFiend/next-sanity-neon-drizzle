@@ -5,6 +5,10 @@ const randomHexString = (length = 64) => {
 };
 
 async function sha256Base64Url(input: string): Promise<string> {
+  if (!input || typeof input !== 'string') {
+    throw new Error('sha256Base64Url requires a non-empty string');
+  }
+
   const encoder = new TextEncoder();
   const data = encoder.encode(input);
 
