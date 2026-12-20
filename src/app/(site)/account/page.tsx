@@ -13,7 +13,6 @@ export default async function AccountPage() {
 
       {!user.verifiedAt && (
         // TODO: add an actual button to resend the verification email
-        // TODO: also add a "forgot password" option at login
         <p className="text-tertiary">
           Your account is not verified. Please check your inbox for a
           verification email, or CLICK HERE to get a new verification sent to
