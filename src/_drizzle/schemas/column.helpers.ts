@@ -1,4 +1,3 @@
-import { sql } from 'drizzle-orm';
 import { timestamp } from 'drizzle-orm/pg-core';
 
 const timestamps = {
@@ -6,7 +5,7 @@ const timestamps = {
   updatedAt: timestamp({ withTimezone: true })
     .notNull()
     .defaultNow()
-    .$onUpdate(() => sql`now()`)
+    .$onUpdate(() => new Date())
 };
 
 export { timestamps };

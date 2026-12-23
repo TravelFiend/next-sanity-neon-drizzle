@@ -1,11 +1,12 @@
 import 'server-only';
 import { randomBytes } from 'crypto';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from '@/_drizzle/db';
 import { getFullUser } from './userGetters';
 import { tempKeysTable, type VerifyType } from '@/_drizzle/schemas';
-import { DbTransaction } from '@/types/db';
 import { sha256Base64Url } from '@/lib/utils/cryptoFunctions';
+import { setTempKeyData, updateTempKeyData } from '../setters/verifySetters';
+import type { DbTransaction } from '@/types/db';
 
 const getEmailDataFromEmailAddress = async (
   email: string,
@@ -16,31 +17,32 @@ const getEmailDataFromEmailAddress = async (
 
     if (!user) return undefined;
 
-    let newVKey;
-    if (user.id) {
-      newVKey = randomBytes(32).toString('hex');
-      const hashedKey = await sha256Base64Url(newVKey);
+    const expiresAt =
+      type === 'new_customer'
+        ? null
+        : new Date(Date.now() + 24 * 60 * 60 * 1000);
 
-      const existingVKey = await trx.query.tempKeysTable.findFirst({
-        where: eq(tempKeysTable.tokenHash, hashedKey),
-        columns: { tokenHash: true }
-      });
+    const newVKey = randomBytes(32).toString('hex');
+    const hashedKey = await sha256Base64Url(newVKey);
 
+    const existingVKey = await trx.query.tempKeysTable.findFirst({
+      where: and(
+        eq(tempKeysTable.tokenHash, hashedKey),
+        eq(tempKeysTable.type, type)
+      ),
+      columns: { id: true, expiresAt: true }
+    });
+
+    if (existingVKey?.expiresAt && existingVKey?.expiresAt > new Date()) {
+      await updateTempKeyData(hashedKey, existingVKey.id, expiresAt, trx);
+    } else {
       if (existingVKey) {
         await trx
-          .update(tempKeysTable)
-          .set({
-            tokenHash: hashedKey,
-            expiresAt: sql`now() + interval '1 hour'`
-          })
-          .where(eq(tempKeysTable.userId, user.id));
-      } else {
-        await trx.insert(tempKeysTable).values({
-          userId: user.id,
-          type,
-          tokenHash: hashedKey
-        });
+          .delete(tempKeysTable)
+          .where(eq(tempKeysTable.id, existingVKey.id));
       }
+
+      await setTempKeyData(user.id, type, hashedKey, expiresAt, trx);
     }
 
     return {

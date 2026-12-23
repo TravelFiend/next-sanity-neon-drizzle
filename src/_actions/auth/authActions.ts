@@ -18,7 +18,11 @@ import { redirect } from 'next/navigation';
 import { getOAuthClient } from '@/auth/oAuth/oAuthBase';
 import type { ActionState } from '@/types/actions';
 import { revalidatePath } from 'next/cache';
-import { resetUserPassword, setNewUser } from '@/_dal/setters/userSetters';
+import {
+  resetPwUserId,
+  resetPwVKey,
+  setNewUser
+} from '@/_dal/setters/userSetters';
 import { getExistingUser } from '@/_dal/getters/userGetters';
 import { sendEmail } from '@/lib/utils/sendEmail';
 import SignupEmail from '../../../emails/SignupEmail';
@@ -154,7 +158,7 @@ const login = async (
   }
 };
 
-const sendPwReset = async (
+const sendPwResetEmail = async (
   prevState: unknown,
   formData: FormData
 ): Promise<ActionState<Partial<UserSignup>>> => {
@@ -231,26 +235,36 @@ const resetPw = async (
     };
   }
 
-  const hashedVKey = await sha256Base64Url(vKey);
+  const normalizedVKey = typeof vKey === 'string' ? vKey.trim() : null;
+  const hashedVKey = normalizedVKey
+    ? await sha256Base64Url(normalizedVKey)
+    : undefined;
 
+  // TODO: check if the entered password matches, and send feedback to use a new password if so
   try {
-    const loginInfo = await resetUserPassword(hashedVKey, password);
+    const loginInfo = hashedVKey
+      ? await resetPwVKey(password, hashedVKey)
+      : await resetPwUserId(password);
 
-    if (loginInfo.success) {
-      await createUserSession(loginInfo.data as UserSession);
-
-      return {
-        success: true,
-        message: 'Password successfully updated!'
-      };
-    } else {
+    if (!loginInfo.success) {
       return {
         success: false,
         errors: {
-          message: loginInfo.errors.message
+          message: [
+            'There was an issue updating your password. Please try again'
+          ]
         }
       };
     }
+
+    if (loginInfo.success && hashedVKey) {
+      await createUserSession(loginInfo.data as UserSession);
+    }
+
+    return {
+      success: true,
+      message: 'Password successfully updated!'
+    };
   } catch (err) {
     if (err instanceof Error) {
       return {
@@ -285,7 +299,7 @@ type AuthActionState =
   | ActionState<UserLogin>
   | ActionState<Partial<UserSignup>>;
 
-export type AuthMode = 'signup' | 'login' | 'sendPwReset' | 'resetPw';
+export type AuthMode = 'signup' | 'login' | 'sendPwResetEmail' | 'resetPw';
 
 const authAction = async (
   prevState: unknown,
@@ -298,8 +312,8 @@ const authAction = async (
       return await signup(prevState, formData);
     case 'login':
       return await login(prevState, formData);
-    case 'sendPwReset':
-      return await sendPwReset(prevState, formData);
+    case 'sendPwResetEmail':
+      return await sendPwResetEmail(prevState, formData);
     case 'resetPw':
       return await resetPw(prevState, formData);
     default:

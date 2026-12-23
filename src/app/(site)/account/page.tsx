@@ -1,5 +1,6 @@
 import { logout } from '@/_actions/auth/authActions';
 import { getCurrentUser } from '@/_dal/session.server';
+import UnverifiedMessage from '@/components/auth/UnverifiedMessage';
 
 export default async function AccountPage() {
   const user = await getCurrentUser({
@@ -7,18 +8,21 @@ export default async function AccountPage() {
     redirectIfNotFound: true
   });
 
+  const type =
+    user.role === 'customer'
+      ? 'new_customer'
+      : user.role === 'artist'
+        ? 'artist_verify'
+        : user.role === 'musician'
+          ? 'musician_verify'
+          : undefined;
+
   return (
     <>
       <p>{user.id}</p>
 
-      {!user.verifiedAt && (
-        // TODO: add an actual button to resend the verification email
-        // TODO: also add a "forgot password" option at login
-        <p className="text-tertiary">
-          Your account is not verified. Please check your inbox for a
-          verification email, or CLICK HERE to get a new verification sent to
-          your inbox
-        </p>
+      {!user.verifiedAt && type && (
+        <UnverifiedMessage email={user.email} type={type} />
       )}
 
       <form action={logout}>

@@ -5,7 +5,7 @@ import { DbTransaction } from '@/types/db';
 import { and, eq, gt, isNull, or } from 'drizzle-orm';
 import 'server-only';
 
-const getUserByTempKey = async (
+const getUserByVKey = async (
   vKey: string,
   type: VerifyType,
   externalTrx?: DbTransaction,
@@ -37,4 +37,4 @@ const getUserByTempKey = async (
   return keyData;
 };
 
-export { getUserByTempKey };
+export { getUserByVKey };

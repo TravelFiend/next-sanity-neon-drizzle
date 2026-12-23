@@ -11,12 +11,13 @@ import {
   usersTable
 } from '@/_drizzle/schemas';
 import type { DbTransaction } from '@/types/db';
-import { eq } from 'drizzle-orm';
+import { and, eq, gt, or } from 'drizzle-orm';
 import { getDoesUserExist } from '../getters/userGetters';
 import { sha256Base64Url } from '@/lib/utils/cryptoFunctions';
 import { hash } from 'argon2';
 import type { ActionState } from '@/types/actions';
 import type { UserSession } from '@/_zodSchemas/oAuthZod';
+import { getSessionUser } from '../session.edge';
 
 const setNewUser = async (
   {
@@ -99,20 +100,23 @@ const updateUsersNames = async (
     .where(eq(usersTable.email, email));
 };
 
-const resetUserPassword = async (
-  hashedVKey: string,
-  password: string
+const resetPwVKey = async (
+  password: string,
+  hashedVKey: string
 ): Promise<ActionState<UserSession>> => {
-  const hashedPw = await hash(password);
-
   return await db.transaction(async (trx: DbTransaction) => {
     const [keyData] = await trx
-      .select({
-        userId: tempKeysTable.userId,
-        tokenHash: tempKeysTable.tokenHash
-      })
-      .from(tempKeysTable)
-      .where(eq(tempKeysTable.tokenHash, hashedVKey));
+      .delete(tempKeysTable)
+      .where(
+        and(
+          eq(tempKeysTable.tokenHash, hashedVKey),
+          eq(tempKeysTable.type, 'reset_pw'),
+          or(gt(tempKeysTable.expiresAt, new Date()))
+        )
+      )
+      .returning({
+        userId: tempKeysTable.userId
+      });
 
     if (!keyData) {
       return {
@@ -122,6 +126,8 @@ const resetUserPassword = async (
         }
       };
     }
+
+    const hashedPw = await hash(password);
 
     const [userData] = await trx
       .update(usersTable)
@@ -148,6 +154,32 @@ const resetUserPassword = async (
       data: userData
     };
   });
+};
+
+const resetPwUserId = async (password: string) => {
+  const user = await getSessionUser();
+  const hashedPw = await hash(password);
+
+  if (!user) {
+    return {
+      success: false,
+      errors: {
+        message: ['Session user not found in database']
+      }
+    };
+  }
+
+  await db
+    .update(usersTable)
+    .set({
+      password: hashedPw
+    })
+    .where(eq(usersTable.id, user?.id));
+
+  return {
+    success: true,
+    data: user
+  };
 };
 
 const setOAuthDetails = async (
@@ -232,7 +264,8 @@ const setUserOAuthDetails = async (
 export {
   setNewUser,
   updateUsersNames,
-  resetUserPassword,
+  resetPwVKey,
+  resetPwUserId,
   setOAuthDetails,
   setUserOAuthDetails
 };

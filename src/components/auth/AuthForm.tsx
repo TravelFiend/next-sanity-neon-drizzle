@@ -49,7 +49,7 @@ const AuthForm = ({ mode, vKey }: AuthFormProps) => {
             <input type="hidden" name="mode" value={mode} />
             {vKey && <input type="hidden" name="vKey" value={vKey} />}
 
-            {mode === 'sendPwReset' && (
+            {mode === 'sendPwResetEmail' && (
               <h2>Enter your email to receive a password reset email</h2>
             )}
 
@@ -71,8 +71,7 @@ const AuthForm = ({ mode, vKey }: AuthFormProps) => {
                   </li>
                 ))}
             </ul>
-            {/* TODO: make this form work for sendPwReset, and remove the `ResetPasswordForm`. */}
-            {mode !== 'sendPwReset' && (
+            {mode !== 'sendPwResetEmail' && (
               <InputWLabel
                 forIdName="password"
                 labelText={`${mode === 'resetPw' ? 'New' : ''} Password`}
@@ -129,7 +128,7 @@ const AuthForm = ({ mode, vKey }: AuthFormProps) => {
 
             <SubmitButton
               buttonText={
-                mode === 'sendPwReset'
+                mode === 'sendPwResetEmail'
                   ? {
                       normal: 'Send Password Reset Email',
                       pending: 'Sending email...'
@@ -140,7 +139,7 @@ const AuthForm = ({ mode, vKey }: AuthFormProps) => {
               disabled={!isTurnstileVerified || isPending}
             />
 
-            {mode !== 'sendPwReset' && mode !== 'resetPw' && (
+            {mode !== 'sendPwResetEmail' && mode !== 'resetPw' && (
               <button
                 type="button"
                 className="cursor-pointer text-primary-light underline"

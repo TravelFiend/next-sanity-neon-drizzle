@@ -93,8 +93,8 @@ const tempKeysTable = pgTable('temp_keys', {
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow()
 });
 
-type InsertTempKeys = typeof userOAuthAccountsTable.$inferInsert;
-type SelectTempKeys = typeof userOAuthAccountsTable.$inferSelect;
+type InsertTempKeys = typeof tempKeysTable.$inferInsert;
+type SelectTempKeys = typeof tempKeysTable.$inferSelect;
 
 export {
   // enums
