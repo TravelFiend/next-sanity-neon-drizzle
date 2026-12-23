@@ -1,6 +1,6 @@
 // import FormErrors from '@/components/form/FormErrors';
 
-import AuthForm from '@/components/account/AuthForm';
+import AuthForm from '@/components/auth/AuthForm';
 
 export default async function ResetPasswordPage({
   params

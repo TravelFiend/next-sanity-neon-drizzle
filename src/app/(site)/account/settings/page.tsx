@@ -1,5 +1,5 @@
 import { getCurrentUser } from '@/_dal/session.server';
-import AuthForm from '@/components/account/AuthForm';
+import AuthForm from '@/components/auth/AuthForm';
 
 export default async function AccountSettingsPage() {
   const user = await getCurrentUser({

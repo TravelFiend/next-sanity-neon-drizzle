@@ -1,14 +1,15 @@
 'use server';
 
 import 'server-only';
-import type { UserSession } from '@/_zodSchemas/oAuthZod';
-import { sendEmail } from '@/lib/utils/sendEmail';
-import { ActionState } from '@/types/actions';
 import SignupEmail from '../../../emails/SignupEmail';
+import { sendEmail } from '@/lib/utils/sendEmail';
 import { getEmailDataFromEmailAddress } from '@/_dal/getters/emailDataGetter';
-import { VerifyType } from '@/_drizzle/schemas';
 import { verifyVKeyUser } from '@/_dal/setters/verifySetters';
 import { getUserByVKey } from '@/_dal/getters/verifyGetters';
+import type { UserSession } from '@/_zodSchemas/oAuthZod';
+import type { ActionState } from '@/types/actions';
+import type { VerifyType } from '@/_drizzle/schemas';
+import type { ResendVerifyEmail } from '@/_zodSchemas/userZod';
 
 const verifyUserAction = async (
   vKey: string
@@ -52,7 +53,10 @@ const verifyUserAction = async (
   }
 };
 
-const resendVerificationEmail = async (email: string, type: VerifyType) => {
+const resendVerificationEmail = async (
+  email: string,
+  type: VerifyType
+): Promise<ActionState<ResendVerifyEmail>> => {
   try {
     const requiredData = await getEmailDataFromEmailAddress(email, type);
 
@@ -60,7 +64,7 @@ const resendVerificationEmail = async (email: string, type: VerifyType) => {
       return {
         success: false,
         errors: {
-          noUserFound: ['No user found with the entered email address.']
+          message: ['No user found with the entered email address.']
         }
       };
     }
@@ -73,8 +77,8 @@ const resendVerificationEmail = async (email: string, type: VerifyType) => {
 
     const displayName = username ?? firstName ?? email;
 
-    return await sendEmail({
-      subject: 'StyleMonitor - Verify your email',
+    await sendEmail({
+      subject: 'MJM LLC - Verify your email',
       recipients: [email],
       template: SignupEmail,
       templateData: {
@@ -82,12 +86,17 @@ const resendVerificationEmail = async (email: string, type: VerifyType) => {
         vKey: newVKey
       }
     });
+
+    return {
+      success: true,
+      message: 'Verification email successfully resent'
+    };
   } catch (err) {
     console.error(`Action Error: ${err}`);
     return {
       success: false,
       errors: {
-        generic: [
+        message: [
           'There was a problem resending the verification email. Please try again.'
         ]
       }

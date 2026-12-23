@@ -39,6 +39,10 @@ const sendPwResetFormSchema = authBaseSchema.pick({
   email: true
 });
 
+const resendVerifyEmailSchema = sendPwResetFormSchema.extend({
+  type: z.string().min(1, 'verification type missing from request')
+});
+
 const resetPwFormSchema = loginFormSchema.pick({ password: true }).extend({
   confirmedNewPw: z
     .string()
@@ -52,6 +56,7 @@ type UserLogin = z.infer<typeof loginFormSchema> & { isVerified?: boolean };
 type UserSelect = z.infer<typeof userSelectSchema>;
 type UserBasic = Pick<UserSelect, 'id' | 'role'>;
 type ResetPw = z.infer<typeof resetPwFormSchema>;
+type ResendVerifyEmail = z.infer<typeof resendVerifyEmailSchema>;
 
 export {
   rolesZodEnum,
@@ -59,6 +64,7 @@ export {
   signupFormSchema,
   loginFormSchema,
   sendPwResetFormSchema,
+  resendVerifyEmailSchema,
   resetPwFormSchema,
   userInsertSchema,
   userSelectSchema,
@@ -66,5 +72,6 @@ export {
   type UserLogin,
   type UserSelect,
   type UserBasic,
-  type ResetPw
+  type ResetPw,
+  type ResendVerifyEmail
 };

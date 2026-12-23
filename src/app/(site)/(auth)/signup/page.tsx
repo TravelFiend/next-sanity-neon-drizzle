@@ -1,7 +1,7 @@
-import AuthForm from '@/components/account/AuthForm';
+import AuthForm from '@/components/auth/AuthForm';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/_dal/session.server';
-import OAuthButtons from '../../../../components/account/OAuthButtons';
+import OAuthButtons from '../../../../components/auth/OAuthButtons';
 
 export default async function SignUpPage() {
   const user = await getCurrentUser({
